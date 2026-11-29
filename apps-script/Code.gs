@@ -27,6 +27,8 @@ function onOpen() {
     .addSeparator()
     .addItem('🐦 X 게시글 만들기 (선택한 줄)', 'xPostSelected')
     .addItem('🐦 X 今週末まとめ 스레드 만들기', 'xPostWeekend')
+    .addItem('📸 인스타 캡션 만들기 (선택한 줄)', 'igCaptionSelected')
+    .addItem('📸 이번 주말 인스타 카드뉴스 열기', 'openCardsPage')
     .addSeparator()
     .addItem('✅ 데이터 검사만', 'validateOnly')
     .addItem('📍 주소 → 좌표 채우기', 'fillCoordinates')
@@ -34,6 +36,7 @@ function onOpen() {
     .addSeparator()
     .addItem('⚙️ 처음 설정: 시트 머리글·드롭다운 만들기', 'setupSheet')
     .addItem('⚙️ 배포 훅(Deploy Hook) URL 등록', 'setDeployHook')
+    .addItem('⚙️ 자동 실행 상태 확인', 'showTriggerStatus')
     .addItem('⚙️ 매일 새벽 자동 배포 켜기', 'installDailyTrigger')
     .addItem('📬 수요일 주말판 준비 메일 켜기', 'installWeeklyReminder')
     .addItem('📬 주말판 준비 메일 지금 받아보기', 'weeklyReminder')
@@ -409,7 +412,7 @@ function xPostWeekend() {
     '① 첫 게시글을 올린 뒤, 그 게시글에 ②부터 차례로 <b>답글</b>로 이어 붙이면 스레드가 됩니다.');
 }
 
-function xShowDialog_(title, posts, help) {
+function xShowDialog_(title, posts, help, noX) {
   var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
   var html = '<style>body{font-family:sans-serif;font-size:13px;margin:0;padding:4px}'
     + '.p{border:1px solid #ddd;border-radius:8px;padding:8px;margin-bottom:10px}'
@@ -418,14 +421,69 @@ function xShowDialog_(title, posts, help) {
     + 'a.b{background:#111}.n{color:#888;float:right}.over{color:#d00;font-weight:bold}</style>'
     + '<p style="color:#555">' + help + '</p>';
   posts.forEach(function (p, i) {
-    var w = xWeight_(p.text);
-    html += '<div class="p"><b>' + esc(p.title) + '</b><span class="n' + (w > 280 ? ' over' : '') + '">' + w + ' / 280</span>'
+    var w = noX ? p.text.length : xWeight_(p.text), lim = noX ? 2200 : 280;
+    html += '<div class="p"><b>' + esc(p.title) + '</b><span class="n' + (w > lim ? ' over' : '') + '">' + w + ' / ' + lim + '</span>'
       + '<textarea id="t' + i + '">' + esc(p.text) + '</textarea>'
       + '<button onclick="cp(' + i + ',this)">📋 복사</button>'
-      + '<a class="b" target="_blank" href="https://x.com/intent/post?text=' + encodeURIComponent(p.text) + '">X에서 열기</a></div>';
+      + (noX ? '' : '<a class="b" target="_blank" href="https://x.com/intent/post?text=' + encodeURIComponent(p.text) + '">X에서 열기</a>') + '</div>';
   });
   html += '<script>function cp(i,b){var t=document.getElementById("t"+i);t.select();'
     + 'try{navigator.clipboard.writeText(t.value).then(function(){b.textContent="✓ 복사됨"},function(){document.execCommand("copy");b.textContent="✓ 복사됨"})}'
     + 'catch(e){document.execCommand("copy");b.textContent="✓ 복사됨"}}</script>';
   SpreadsheetApp.getUi().showModalDialog(HtmlService.createHtmlOutput(html).setWidth(560).setHeight(640), title);
+}
+
+// ───────── 인스타그램 캡션 (한국어 + 영어·일본어 한 줄) ─────────
+var KO_DOW = ['일', '월', '화', '수', '목', '금', '토'];
+var KO_RESV = { required: '사전 예약 필수', optional: '예약 권장 (현장 입장 가능)', walkin: '현장 웨이팅', none: '예약 없이 자유 입장', unknown: '확인 중' };
+var EN_FX = { yes: 'Foreigners can book', no: 'Booking is hard for foreigners', onsite: 'Walk-in OK for foreigners', unknown: '' };
+var JA_FX = { yes: '外国人も予約OK', no: '外国人の予約は難しい', onsite: '外国人も現地で並べばOK', unknown: '' };
+var KO_TAG = { beauty: '#성수뷰티팝업', kpop: '#아이돌팝업', food: '#성수카페', fashion: '#성수패션팝업', character: '#캐릭터팝업', lifestyle: '#성수핫플', etc: '#성수핫플' };
+
+function igMd_(ymd) { var d = new Date(ymd + 'T00:00:00Z'); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + '(' + KO_DOW[d.getUTCDay()] + ')'; }
+
+function igBuildCaption_(o) {
+  var a = xDate_(o.start_date), b = xDate_(o.end_date) || a;
+  var cat = xCat_(o.category), fx = xFx_(o.foreigner);
+  var L = ['[성수 팝업] ' + o.name_ko, ''];
+  L.push('📅 ' + (a === b ? igMd_(a) + ' 하루만' : igMd_(a) + ' ~ ' + igMd_(b)));
+  if (o.hours) L.push('⏰ ' + o.hours);
+  L.push('📍 ' + (o.station_ko || '성수동'));
+  L.push('🎟 예약: ' + KO_RESV[xResv_(o.reservation)]);
+  if (o.desc_ko) L.push('', o.desc_ko);
+  if (o.instagram) L.push('', '공식 계정 @' + String(o.instagram).replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/^@/, '').replace(/\/.*$/, ''));
+  var en = EN_FX[fx], ja = JA_FX[fx];
+  if (en || ja) { L.push(''); if (en) L.push('🇺🇸 ' + en); if (ja) L.push('🇯🇵 ' + ja); }
+  L.push('', '📌 날짜별 성수 팝업 지도 👉 프로필 링크', '', ['#성수팝업', '#성수동팝업', '#팝업스토어', KO_TAG[cat], '#seoulpopup'].join(' '));
+  return L.join('\n');
+}
+
+function igCaptionSelected() {
+  var rows;
+  try { rows = xRowsForSelection_(); } catch (e) { SpreadsheetApp.getUi().alert(e.message); return; }
+  if (!rows.length) { SpreadsheetApp.getUi().alert('팝업이 있는 줄을 선택해 주세요. (여러 줄 선택 가능)'); return; }
+  var posts = rows.map(function (r) { return { title: r.obj.name_ko, text: igBuildCaption_(r.obj) }; });
+  xShowDialog_('인스타 캡션 (' + posts.length + '개)', posts,
+    '복사해서 인스타 게시물 캡션에 붙여넣으세요. 위치는 <b>성수동</b>, 브랜드 계정은 <b>사람 태그</b>로 함께 달면 좋습니다.', true);
+}
+
+function openCardsPage() {
+  var url = SITE_URL + '/ko/cards/';
+  var html = '<p style="font-family:sans-serif">이번 주말판 카드뉴스와 캡션이 있는 페이지입니다. (검색에는 노출되지 않는 운영자용 페이지)</p>'
+    + '<p><a href="' + url + '" target="_blank" style="font-family:sans-serif;font-size:16px">' + url + '</a></p>'
+    + '<p style="font-family:sans-serif;color:#666">휴대폰에서 이 주소를 열면 이미지를 바로 저장할 수 있습니다. 월~수요일에는 다음 주말판 미리보기가 나옵니다.</p>';
+  SpreadsheetApp.getUi().showModalDialog(HtmlService.createHtmlOutput(html).setWidth(460).setHeight(200), '📸 인스타 카드뉴스');
+}
+
+// ───────── 자동 실행 상태 확인 ─────────
+function showTriggerStatus() {
+  var names = { scheduledDeploy: '매일 새벽 자동 배포', weeklyReminder: '수요일 주말판 준비 메일' };
+  var on = {};
+  ScriptApp.getProjectTriggers().forEach(function (t) { on[t.getHandlerFunction()] = true; });
+  var hook = PropertiesService.getScriptProperties().getProperty('DEPLOY_HOOK');
+  var lines = Object.keys(names).map(function (k) { return (on[k] ? '✅ 켜짐  ' : '❌ 꺼짐  ') + names[k]; });
+  lines.unshift((hook ? '✅ 등록됨  ' : '❌ 없음  ') + '배포 훅(Deploy Hook) URL');
+  var off = Object.keys(names).filter(function (k) { return !on[k]; });
+  SpreadsheetApp.getUi().alert('자동 실행 상태\n\n' + lines.join('\n')
+    + (off.length ? '\n\n꺼진 항목은 🚀 팝업맵 메뉴의 "켜기" 항목을 눌러 켜 주세요.' : '\n\n모두 정상입니다.'));
 }

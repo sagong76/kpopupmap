@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /ko/cards/
 
 Sitemap: https://kpopupmap.com/sitemap-index.xml

@@ -7,6 +7,7 @@ export default defineConfig({
   build: { format: 'directory', inlineStylesheets: 'auto' },
   integrations: [
     sitemap({
+      filter: (page) => !page.includes('/cards/'),
       i18n: { defaultLocale: 'ko', locales: { ko: 'ko-KR', ja: 'ja-JP', en: 'en-US' } },
     }),
   ],

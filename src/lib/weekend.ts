@@ -43,3 +43,9 @@ export const weekendLabel = (sat: string) => {
   return sat.slice(5, 7) === sun.slice(5, 7) ? `${md(sat)}~${+sun.slice(8, 10)}일` : `${md(sat)}~${md(sun)}`;
 };
 export const mdShort = (s: string) => `${+s.slice(5, 7)}/${+s.slice(8, 10)}`;
+
+/** 카드뉴스용 주말판: 공개된 이번 주말판, 없으면(월~수) 다음 주말판 미리보기 */
+export function cardsEdition(d = today()) {
+  const st = currentWeekend(d);
+  return st.live ? { sat: st.live, preview: false } : { sat: st.teaser!, preview: true };
+}
