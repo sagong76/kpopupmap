@@ -4,7 +4,7 @@ import AdSlot from '../../../components/AdSlot.astro';
 import Affiliates from '../../../components/Affiliates.astro';
 import { LANGS, SITE, type Lang } from '../../../config';
 import { T } from '../../../i18n';
-import { getGuides } from '../../../lib/guides';
+import { getGuides, faqItems } from '../../../lib/guides';
 
 export function getStaticPaths() {
   return LANGS.flatMap((lang) => getGuides(lang).map((g) => ({ params: { lang, slug: g.slug }, props: { g } })));
@@ -17,10 +17,13 @@ const others = getGuides(lang).filter((x) => x.slug !== g.slug);
 const langPaths = Object.fromEntries(
   LANGS.filter((l) => getGuides(l).some((x) => x.slug === g.slug)).map((l) => [l, `/guide/${g.slug}/`]),
 );
-const jsonLd = {
+const article = {
   '@context': 'https://schema.org', '@type': 'Article', headline: g.title, description: g.desc,
   inLanguage: lang, url: `${SITE.url}/${lang}/guide/${g.slug}/`, publisher: { '@type': 'Organization', name: SITE.name },
 };
+const jsonLd = g.faq
+  ? [article, { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqItems(g.raw).map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }]
+  : article;
 ---
 <Base lang={lang} title={`${g.title} | K-Popup Map`} desc={g.desc} path={`/guide/${g.slug}/`} jsonLd={jsonLd} langPaths={langPaths} fallbackPath="/guide/">
   <main class="page"><div class="wrap">
