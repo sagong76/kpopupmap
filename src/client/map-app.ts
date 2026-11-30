@@ -1,5 +1,5 @@
 // 지도 화면 클라이언트 로직: 달력 · 카테고리 · 목록 · 지도 마커 · 모바일 바텀시트
-type P = { id: string; r: string; c: string; s: number; n: string; a: string; b: string; y: number; x: number; rv: string; f: string; ig: string; im: string };
+type P = { id: string; r: string; c: string; s: number; n: string; sn: string; a: string; b: string; y: number; x: number; rv: string; f: string; ig: string; im: string };
 type Boot = {
   lang: 'ko' | 'ja' | 'en';
   style: string;
@@ -216,6 +216,7 @@ function focusPopup(id: string, fly = false) {
   const p = B.popups.find((x) => x.id === id);
   if (!p || !map) return;
   markers.forEach(({ el }, k) => el.classList.toggle('active', k === id));
+  declutter();
   popup?.remove();
   popup = new ml.Popup({ offset: 30, maxWidth: '270px', focusAfterOpen: false })
     .setLngLat([p.x, p.y]).setHTML(cardHTML(p)).addTo(map);
@@ -229,6 +230,49 @@ function renderMarkers(vis: P[]) {
   const ids = new Set(vis.map((p) => p.id));
   markers.forEach(({ el }, id) => (el.style.display = ids.has(id) ? '' : 'none'));
   if (popup && ![...ids].some((id) => markers.get(id)?.el.classList.contains('active'))) popup.remove();
+  declutter();
+}
+
+// 보이는 팝업이 화면에 꽉 차게 (가까이 모여 있으면 골목 수준까지 확대)
+function fitToVisible(animate = true) {
+  const vis = visible();
+  if (!map || !vis.length) return;
+  const b = new ml.LngLatBounds();
+  vis.forEach((p) => b.extend([p.x, p.y]));
+  const mob = isMobile();
+  map.fitBounds(b, {
+    padding: { top: 60, left: 40, right: 60, bottom: mob ? 200 : 50 },
+    maxZoom: 16.6, duration: animate ? 500 : 0,
+  });
+}
+
+// 이름표 겹침 방지: 우선순위(선택됨 → 추천 → 종료 임박 → 나머지) 순으로 놓고 겹치는 이름표는 숨김
+function declutter() {
+  if (!map) return;
+  const showLabels = map.getZoom() >= 13;
+  const shown = B.popups.filter((p) => markers.get(p.id)?.el.style.display !== 'none');
+  // 핀 자체도 장애물: 다른 핀에 가려지는 이름표는 숨김
+  const placed: { l: number; r: number; t: number; b: number }[] = shown.map((p) => {
+    const pt = map.project([p.x, p.y]);
+    const r = p.s ? 24 : 19, hh = p.s ? 52 : 42;
+    return { l: pt.x - r, r: pt.x + r, t: pt.y - hh, b: pt.y };
+  });
+  const order = shown
+    .sort((a, b) => {
+      const act = (p: P) => (markers.get(p.id)!.el.classList.contains('active') ? 0 : 1);
+      return act(a) - act(b) || b.s - a.s || a.b.localeCompare(b.b);
+    });
+  for (const p of order) {
+    const el = markers.get(p.id)!.el;
+    const lab = el.querySelector<HTMLElement>('.mkl')!;
+    if (!showLabels) { lab.classList.add('hide'); continue; }
+    const pt = map.project([p.x, p.y]);
+    const w = (lab.offsetWidth || 60) + 4, hgt = 22;
+    const box = { l: pt.x - w / 2, r: pt.x + w / 2, t: pt.y + 4, b: pt.y + 4 + hgt };
+    const hit = placed.some((q) => box.l < q.r && box.r > q.l && box.t < q.b && box.b > q.t);
+    lab.classList.toggle('hide', hit);
+    if (!hit) placed.push(box);
+  }
 }
 
 async function initMap() {
@@ -259,12 +303,17 @@ async function initMap() {
     el.className = 'mkw' + (p.s ? ' sp' : '') + (p.b < TODAY ? ' dim' : '');
     el.style.setProperty('--c', catOf[p.c].col);
     el.setAttribute('aria-label', p.n);
-    el.innerHTML = `<i class="mk"><span>${p.s ? '★' : catOf[p.c].ic}</span></i>`;
+    el.innerHTML = `<i class="mk"><span>${p.s ? '★' : catOf[p.c].ic}</span></i><span class="mkl">${esc(p.sn || p.n)}</span>`;
     el.addEventListener('click', (e) => { e.stopPropagation(); focusPopup(p.id); });
     const m = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([p.x, p.y]).addTo(map);
     markers.set(p.id, { el, m });
   });
   renderMarkers(visible());
+  if (!hashP) fitToVisible(false);
+  map.on('moveend', declutter);
+  map.on('resize', declutter);
+  map.on('idle', declutter);
+  setTimeout(declutter, 400); // 레이아웃이 자리 잡은 뒤 한 번 더
   if (hashP) map.once('load', () => focusPopup(hashP.id, true));
 }
 

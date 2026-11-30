@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { parseCSV } from '../../scripts/csv.mjs';
+import { shortName } from '../../scripts/short-name.mjs';
 import { CATEGORIES, REGIONS, LANGS, type Lang, type CategoryKey } from '../config';
 
 export type L3 = Record<Lang, string>;
@@ -9,6 +10,7 @@ export interface Popup {
   category: CategoryKey;
   sponsorLangs: Lang[]; // 추천(스폰서)으로 노출할 언어
   name: L3;
+  short: L3; // 지도 마커 이름표 (시트 short_ko/ja/en, 비면 자동)
   start: string; // YYYY-MM-DD
   end: string;
   hours: string;
@@ -102,6 +104,11 @@ function normalize(r: Record<string, string>): Popup | null {
     category: toCategory(r.category),
     sponsorLangs: parseSponsor(r.sponsored),
     name,
+    short: {
+      ko: r.short_ko || shortName(name.ko, 'ko'),
+      ja: r.short_ja || shortName(name.ja, 'ja'),
+      en: r.short_en || shortName(name.en, 'en'),
+    },
     start,
     end: end < start ? start : end,
     hours: r.hours || '',
@@ -176,7 +183,7 @@ export function getPopups(): Popup[] {
 export function clientPopups(lang: Lang) {
   return getPopups().map((p) => ({
     id: p.id, r: p.region, c: p.category, s: isSponsored(p, lang) ? 1 : 0,
-    n: p.name[lang], a: p.start, b: p.end, y: +p.lat.toFixed(6), x: +p.lng.toFixed(6),
+    n: p.name[lang], sn: p.short[lang], a: p.start, b: p.end, y: +p.lat.toFixed(6), x: +p.lng.toFixed(6),
     rv: p.reservation, f: p.foreigner, ig: p.instagram, im: p.thumb,
   }));
 }

@@ -9,7 +9,7 @@ var HEADERS = ['id', 'status', 'sponsored', 'region', 'category', 'name_ko', 'na
   'start_date', 'end_date', 'hours', 'address_ko', 'address_en', 'lat', 'lng',
   'station_ko', 'station_ja', 'station_en', 'instagram', 'homepage',
   'reservation', 'foreigner', 'reservation_method', 'reservation_url',
-  'desc_ko', 'desc_ja', 'desc_en', 'image_url', 'hashtags'];
+  'desc_ko', 'desc_ja', 'desc_en', 'image_url', 'hashtags', 'short_ko'];
 
 var LISTS = {
   status: ['show', 'hide'],
@@ -54,6 +54,7 @@ function doGet() {
 function deploy() {
   var ui = SpreadsheetApp.getUi();
   fillIds_();
+  fillShortNames_();
   fillCoordinates(true);
   fillTranslations(true);
   var errors = validate_();
@@ -486,4 +487,29 @@ function showTriggerStatus() {
   var off = Object.keys(names).filter(function (k) { return !on[k]; });
   SpreadsheetApp.getUi().alert('자동 실행 상태\n\n' + lines.join('\n')
     + (off.length ? '\n\n꺼진 항목은 🚀 팝업맵 메뉴의 "켜기" 항목을 눌러 켜 주세요.' : '\n\n모두 정상입니다.'));
+}
+
+// ───────── 지도 이름표용 짧은 이름 (사이트 scripts/short-name.mjs 와 같은 규칙) ─────────
+var SHORT_STOP = /^(팝업스토어|팝업|스토어|성수|성수점|성수동|성수역|in|인|오픈|open|pop-?up|popups?|store|ポップアップストア|ポップアップ|聖水|ソンス|聖水店|the|seongsu|seoul)$/i;
+var SHORT_JOIN = /^(x|×|&|and|with|feat\.?)$/i;
+function shortName_(name) {
+  var s = String(name || '').trim();
+  if (!s) return '';
+  s = s.replace(/\[[^\]]*\]|\([^)]*\)|（[^）]*）|【[^】]*】/g, ' ');
+  s = s.split(/\s+[-–—|:]\s+|\s*[:|：]\s*/)[0];
+  s = s.replace(/(팝업스토어|팝업)$/i, ' ');
+  var t = s.split(/\s+/).filter(function (w) { return w && !SHORT_STOP.test(w); });
+  while (t.length > 1 && /^(19|20)\d{2}$/.test(t[0])) t.shift();
+  if (!t.length) return String(name).trim().slice(0, 10);
+  var out = t[0];
+  if (out.length <= 2 && t[1] && !SHORT_JOIN.test(t[1]) && (out + ' ' + t[1]).length <= 8) out += ' ' + t[1];
+  return out;
+}
+/** short_ko 칸이 있고 비어 있으면 자동으로 채움 (마음에 안 들면 직접 고치면 그 값이 우선) */
+function fillShortNames_() {
+  var sh = sheet_(), idx = headerIndex_(sh);
+  if (idx.short_ko === undefined) return;
+  readRows_().forEach(function (r) {
+    if (!r.obj.short_ko && r.obj.name_ko) setCell_(sh, r.row, idx, 'short_ko', shortName_(r.obj.name_ko));
+  });
 }

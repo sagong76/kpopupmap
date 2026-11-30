@@ -253,3 +253,16 @@ body.is-app { height: 100dvh; overflow: hidden; }
 .edition-nav { display: flex; gap: 6px; flex-wrap: wrap; }
 .teaser { text-align: center; padding: 32px 18px; }
 .teaser .big { font-size: 2.6rem; margin: 0; }
+
+/* 지도 마커 이름표 */
+.mkl {
+  position: absolute; left: 50%; top: calc(100% + 1px); transform: translateX(-50%);
+  max-width: 112px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  background: #fff; color: var(--ink); font-size: 12px; font-weight: 700; line-height: 1;
+  padding: 4px 7px; border-radius: 7px; box-shadow: 0 1px 4px rgba(0,0,0,.25);
+  font-family: inherit; letter-spacing: -.01em;
+}
+.mkl.hide { visibility: hidden; }
+.mkw.sp .mkl { background: var(--accent); color: #fff; }
+.mkw.active .mkl { background: var(--ink); color: #fff; visibility: visible; z-index: 2; }
+.mkw.dim .mkl { color: var(--muted); }
