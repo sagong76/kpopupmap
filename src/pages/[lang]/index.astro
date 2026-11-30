@@ -20,7 +20,7 @@ const boot = {
   t: {
     detail: t.detail, open: t.open, upcoming: t.upcoming, ended: t.ended, endsToday: t.endsToday,
     noResults: t.noResults, results: t.results(0).replace('0', '{n}'),
-    resv: t.resv, foreign: t.foreign, sp: t.sponsored, months: lang,
+    resv: t.resv, foreign: t.foreign, sp: t.sponsored, months: lang, searchNone: t.searchNone,
   },
 };
 const jsonLd = {
@@ -51,6 +51,12 @@ const dows = { ko: ['일', '월', '화', '수', '목', '금', '토'], ja: ['日'
         <button data-tab-btn="list" role="tab">📋 {t.list} <span id="tabCount"></span></button>
       </div>
       <div class="panel-top">
+        <div class="search" role="search">
+          <span class="search-ic" aria-hidden="true">🔍</span>
+          <input id="q" type="search" placeholder={t.searchPh} aria-label={t.searchPh} autocomplete="off" enterkeyhint="search" />
+          <button id="qClear" type="button" aria-label="clear" hidden>✕</button>
+        </div>
+        <p class="search-hint" id="qHint" hidden>{t.searchHint}</p>
         <div class="regions" id="regions">
           {REGIONS.map((r, i) => (
             <button data-region={r.key} class:list={[{ on: i === 0 }]} disabled={!r.active}>

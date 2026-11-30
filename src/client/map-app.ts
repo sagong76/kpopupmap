@@ -1,5 +1,5 @@
 // 지도 화면 클라이언트 로직: 달력 · 카테고리 · 목록 · 지도 마커 · 모바일 바텀시트
-type P = { id: string; r: string; c: string; s: number; n: string; sn: string; a: string; b: string; y: number; x: number; rv: string; f: string; ig: string; im: string };
+type P = { id: string; r: string; c: string; s: number; n: string; sn: string; k: string; a: string; b: string; y: number; x: number; rv: string; f: string; ig: string; im: string };
 type Boot = {
   lang: 'ko' | 'ja' | 'en';
   style: string;
@@ -43,6 +43,7 @@ const state = {
   day: qs.get('d') && /^\d{4}-\d{2}-\d{2}$/.test(qs.get('d')!) ? qs.get('d')! : TODAY,
   cats: new Set(qs.get('c') ? qs.get('c')!.split(',') : B.cats.map((c) => c.k)),
   month: '',
+  search: qs.get('q') || '',
 };
 // 상세페이지에서 "지도에서 보기"로 왔을 때(#p=id) 그 팝업이 보이도록 필터 조정
 const hashP = B.popups.find((p) => p.id === new URLSearchParams(location.hash.slice(1)).get('p'));
@@ -65,7 +66,17 @@ function range(): [string, string] | null {
 }
 const inRegion = (p: P) => p.r === state.region;
 const inRange = (p: P, rg = range()) => !rg || (p.a <= rg[1] && p.b >= rg[0]);
-const visible = () => B.popups.filter((p) => inRegion(p) && state.cats.has(p.c) && inRange(p));
+// ── 이름 검색: 날짜·카테고리와 상관없이 전체에서 (3개 언어 이름 + 한글 초성) ──
+const norm = (s: string) => s.toLowerCase().replace(/[\s\-_·.,:'"!?()[\]（）【】|/&×]+/g, '');
+const searching = () => norm(state.search).length > 0;
+const STATUS_RANK: Record<string, number> = { open: 0, last: 0, upcoming: 1, ended: 2 };
+function searchResults() {
+  const q = norm(state.search);
+  return B.popups
+    .filter((p) => p.k.includes(q))
+    .sort((a, b) => STATUS_RANK[status(a)[0]] - STATUS_RANK[status(b)[0]] || b.s - a.s || a.n.localeCompare(b.n));
+}
+const visible = () => (searching() ? searchResults() : B.popups.filter((p) => inRegion(p) && state.cats.has(p.c) && inRange(p)));
 
 function syncURL() {
   const u = new URL(location.href);
@@ -73,7 +84,19 @@ function syncURL() {
   d ? u.searchParams.set('d', d) : u.searchParams.delete('d');
   state.cats.size === B.cats.length ? u.searchParams.delete('c') : u.searchParams.set('c', [...state.cats].join(','));
   state.region === B.regions[0].k ? u.searchParams.delete('r') : u.searchParams.set('r', state.region);
+  searching() ? u.searchParams.set('q', state.search) : u.searchParams.delete('q');
   history.replaceState(null, '', u);
+}
+
+// 날짜·카테고리를 누르면 검색을 끝내고 그 필터로 돌아감
+function exitSearch() {
+  if (!state.search) return;
+  state.search = '';
+  const i = document.getElementById('q') as HTMLInputElement | null;
+  if (i) i.value = '';
+  (document.getElementById('qClear') as HTMLElement).hidden = true;
+  (document.getElementById('qHint') as HTMLElement).hidden = true;
+  document.getElementById('panel')!.classList.remove('searching');
 }
 
 // ── 달력 ──
@@ -107,6 +130,7 @@ function renderCal() {
 calGrid.addEventListener('click', (e) => {
   const d = (e.target as HTMLElement).closest<HTMLElement>('.day')?.dataset.d;
   if (!d) return;
+  exitSearch();
   state.day = d;
   state.q = d === TODAY ? 'today' : 'day';
   if (d.slice(0, 7) !== state.month) state.month = d.slice(0, 7);
@@ -124,6 +148,7 @@ $('#calNext').onclick = () => shiftMonth(1);
 $('#quick').addEventListener('click', (e) => {
   const q = (e.target as HTMLElement).closest<HTMLElement>('[data-q]')?.dataset.q as any;
   if (!q) return;
+  exitSearch();
   state.q = q;
   if (q === 'today') { state.day = TODAY; state.month = TODAY.slice(0, 7); }
   if (q === 'weekend') state.month = range()![0].slice(0, 7);
@@ -135,11 +160,12 @@ const chips = [...document.querySelectorAll<HTMLElement>('[data-cat]')];
 $('#cats').addEventListener('click', (e) => {
   const k = (e.target as HTMLElement).closest<HTMLElement>('[data-cat]')?.dataset.cat;
   if (!k) return;
+  exitSearch();
   state.cats.has(k) ? state.cats.delete(k) : state.cats.add(k);
   update();
 });
-$('#catAll').onclick = () => { B.cats.forEach((c) => state.cats.add(c.k)); update(); };
-$('#catNone').onclick = () => { state.cats.clear(); update(); };
+$('#catAll').onclick = () => { exitSearch(); B.cats.forEach((c) => state.cats.add(c.k)); update(); };
+$('#catNone').onclick = () => { exitSearch(); state.cats.clear(); update(); };
 
 // ── 지역 ──
 $('#regions').addEventListener('click', (e) => {
@@ -171,7 +197,7 @@ function renderList(vis: P[]) {
         <div class="item-badges">${badges(p)}</div>
         <div class="item-name">${esc(p.n)}</div>
         <div class="item-meta">${period(p)} · ${esc(catOf[p.c].n)}</div></div></li>`).join('')
-    : `<li class="empty">${esc(t.noResults)}</li>`;
+    : `<li class="empty">${esc(searching() ? t.searchNone : t.noResults)}</li>`;
   const label = t.results.replace('{n}', String(vis.length));
   $('#count').textContent = label;
   $('#tabCount').textContent = `(${vis.length})`;
@@ -351,6 +377,40 @@ document.querySelectorAll<HTMLElement>('[data-tab-btn]').forEach((b) =>
   h.addEventListener('pointercancel', end);
 }
 
+// ── 검색창 ──
+const qInput = $<HTMLInputElement>('#q');
+const qClear = $<HTMLButtonElement>('#qClear');
+qInput.value = state.search;
+let qTimer: any = 0;
+function onSearch(focusSingle = true) {
+  state.search = qInput.value;
+  qClear.hidden = !qInput.value;
+  $('#qHint').hidden = !searching();
+  panel.classList.toggle('searching', searching());
+  update();
+  if (!map || !searching()) return;
+  const res = visible();
+  if (res.length === 1 && focusSingle) focusPopup(res[0].id, true);
+  else if (res.length > 1) fitToVisible(true);
+}
+qInput.addEventListener('input', () => { clearTimeout(qTimer); qTimer = setTimeout(() => onSearch(), 180); });
+qInput.addEventListener('focus', () => {
+  // 모바일: 검색할 땐 목록 탭을 펼쳐 결과를 바로 보여줌
+  if (isMobile()) {
+    panel.dataset.tab = 'list';
+    document.querySelectorAll('[data-tab-btn]').forEach((x) => x.classList.toggle('on', (x as HTMLElement).dataset.tabBtn === 'list'));
+    setSheet(true);
+  }
+});
+qInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    const first = visible()[0];
+    if (first) { qInput.blur(); focusPopup(first.id, true); }
+  } else if (e.key === 'Escape') { qInput.value = ''; onSearch(); }
+});
+qClear.addEventListener('click', () => { qInput.value = ''; onSearch(); if (map) fitToVisible(true); qInput.focus(); });
+
 // ── 갱신 ──
 function update() {
   const vis = visible();
@@ -361,6 +421,7 @@ function update() {
   syncURL();
 }
 update();
+if (searching()) { qClear.hidden = false; $('#qHint').hidden = false; panel.classList.add('searching'); }
 
 // 지도는 첫 화면이 그려진 뒤 로드 (체감 속도↑)
 ('requestIdleCallback' in window ? (window as any).requestIdleCallback : setTimeout)(() => initMap(), { timeout: 300 });

@@ -39,6 +39,9 @@ const ko = {
   partnerTitle: '여행 준비',
   ad: '광고',
   sheetHandle: '위로 올려 더 보기',
+  searchPh: '팝업 이름으로 검색 (초성 OK)',
+  searchHint: '날짜·카테고리와 상관없이 전체에서 찾아요',
+  searchNone: '검색 결과가 없어요. 다른 이름으로 찾아보세요.',
 };
 
 type Dict = typeof ko;
@@ -82,6 +85,9 @@ const ja: Dict = {
   partnerTitle: '旅の準備',
   ad: '広告',
   sheetHandle: '上にスワイプして詳細',
+  searchPh: 'ポップアップ名で検索',
+  searchHint: '日付・カテゴリに関係なく全体から検索します',
+  searchNone: '見つかりませんでした。別の名前で検索してください。',
 };
 
 const en: Dict = {
@@ -123,6 +129,9 @@ const en: Dict = {
   partnerTitle: 'Plan your trip',
   ad: 'Ad',
   sheetHandle: 'Swipe up for more',
+  searchPh: 'Search pop-ups by name',
+  searchHint: 'Searching all dates and categories',
+  searchNone: 'No matches. Try another name.',
 };
 
 export const T: Record<Lang, Dict> = { ko, ja, en };

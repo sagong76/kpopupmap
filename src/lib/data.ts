@@ -179,11 +179,21 @@ export function getPopups(): Popup[] {
   return cache;
 }
 
+/** 검색용 키: 3개 언어 이름 + 짧은 이름 + 한글 초성 (공백·기호 제거, 소문자) */
+const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const choseong = (s: string) =>
+  [...s].map((c) => { const k = c.charCodeAt(0) - 0xac00; return k >= 0 && k < 11172 ? CHO[Math.floor(k / 588)] : ''; }).join('');
+export const normKey = (s: string) => s.toLowerCase().replace(/[\s\-_·.,:'"!?()[\]（）【】|/&×]+/g, '');
+function searchKey(p: Popup) {
+  const names = [p.name.ko, p.name.ja, p.name.en, p.short.ko, p.short.ja, p.short.en];
+  return [...new Set(names.map(normKey))].join('|') + '|' + choseong(p.name.ko.replace(/\s+/g, ''));
+}
+
 /** 브라우저로 보내는 가벼운 데이터 (언어 하나만) */
 export function clientPopups(lang: Lang) {
   return getPopups().map((p) => ({
     id: p.id, r: p.region, c: p.category, s: isSponsored(p, lang) ? 1 : 0,
-    n: p.name[lang], sn: p.short[lang], a: p.start, b: p.end, y: +p.lat.toFixed(6), x: +p.lng.toFixed(6),
+    n: p.name[lang], sn: p.short[lang], k: searchKey(p), a: p.start, b: p.end, y: +p.lat.toFixed(6), x: +p.lng.toFixed(6),
     rv: p.reservation, f: p.foreigner, ig: p.instagram, im: p.thumb,
   }));
 }
