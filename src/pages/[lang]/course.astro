@@ -1,0 +1,55 @@
+---
+// 나만의 코스: 찜한 팝업(이 브라우저 저장) 또는 공유 링크(?c=id,id&d=날짜)로 동선 만들기
+import Base from '../../layouts/Base.astro';
+import { LANGS, CATEGORIES, MAP_STYLE, type Lang } from '../../config';
+import { T } from '../../i18n';
+import { getPopups } from '../../lib/data';
+export function getStaticPaths() { return LANGS.map((lang) => ({ params: { lang } })); }
+const lang = Astro.params.lang as Lang;
+const t = T[lang];
+const boot = {
+  lang, style: MAP_STYLE,
+  start: { x: 127.0563, y: 37.5443, n: t.startFrom },
+  cats: Object.fromEntries(CATEGORIES.map((c) => [c.key, { n: c[lang], col: c.color, ic: c.icon }])),
+  popups: getPopups().map((p) => ({ id: p.id, n: p.name[lang], sn: p.short[lang], a: p.start, b: p.end, x: +p.lng.toFixed(6), y: +p.lat.toFixed(6), c: p.category, im: p.thumb, st: p.station[lang] })),
+  t: {
+    courseEmpty: t.courseEmpty, courseShared: t.courseShared, addAllFav: t.addAllFav, addedAll: t.addedAll,
+    walk: t.walk(9, 99, '9.9').replace('9', '{n}').replace('99', '{m}').replace('9.9', '{k}'),
+    notOpen: t.notOpen, notOpenTitle: t.notOpenTitle, up: t.up, down: t.down, remove: t.remove,
+    linkCopied: t.linkCopied, detail: t.detail, startFrom: t.startFrom, mapLink: t.map,
+  },
+};
+---
+<Base lang={lang} title={`${t.courseTitle} | K-Popup Map`} desc={t.courseDesc} path="/course/" noindex>
+  <main class="page"><div class="wrap wide">
+    <h1 class="title">🧭 {t.courseTitle}</h1>
+    <p class="muted" style="margin-top:0">{t.courseDesc}</p>
+    <div id="sharedBar" class="tip" hidden><span id="sharedTxt"></span> <button class="btn pri" id="addAll" style="margin-left:8px;padding:5px 12px">♥ {t.addAllFav}</button></div>
+
+    <div class="course">
+      <div class="course-side">
+        <div class="card ctl">
+          <label class="ctl-row">📅 {t.visitDate} <input type="date" id="day" /></label>
+          <p class="walk" id="walk"></p>
+          <div class="btnrow" style="margin-top:8px">
+            <button class="btn" id="opt">🧭 {t.optimize}</button>
+            <a class="btn" id="gmap" target="_blank" rel="noopener">🗺️ {t.googleRoute}</a>
+            <button class="btn pri" id="share">🔗 {t.shareCourse}</button>
+          </div>
+        </div>
+        <ol class="clist" id="list"></ol>
+        <div id="closedWrap" hidden>
+          <h2 class="h3" style="margin-top:18px">⚠️ {t.notOpenTitle}</h2>
+          <ol class="clist closed" id="closed"></ol>
+        </div>
+        <p class="card muted" id="empty" hidden>{t.courseEmpty} <a href={`/${lang}/`}>🗺️ {t.map} →</a></p>
+        <p class="muted note">💡 {t.deviceNote}</p>
+      </div>
+      <div class="course-map"><div id="cmap"></div></div>
+    </div>
+  </div></main>
+  <script type="application/json" id="cboot" set:html={JSON.stringify(boot)} />
+  <script>
+    import '../../client/course';
+  </script>
+</Base>

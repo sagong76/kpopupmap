@@ -113,6 +113,10 @@ const jsonLd = {
           <button class="btn" id="ics" data-name={name} data-a={p.start} data-b={p.end} data-loc={address || regionName}>🗓️ {t.addCal}</button>
           <button class="btn" id="share" data-title={name}>🔗 {t.share}</button>
         </div>
+        <div class="btnrow">
+          <button class="btn favbtn" data-fav={p.id} aria-pressed="false"><span data-fav-ic>♡</span> <span data-fav-label>{t.fav}</span></button>
+          <a class="btn" href={`/${lang}/course/`}>🧭 {t.myCourse}</a>
+        </div>
       </section>
 
       <section class="card">

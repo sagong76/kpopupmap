@@ -1,3 +1,4 @@
+import { getFavs, syncFavs } from './favs';
 // 지도 화면 클라이언트 로직: 달력 · 카테고리 · 목록 · 지도 마커 · 모바일 바텀시트
 type P = { id: string; r: string; c: string; s: number; n: string; sn: string; k: string; a: string; b: string; y: number; x: number; rv: string; f: string; ig: string; im: string };
 type Boot = {
@@ -44,6 +45,7 @@ const state = {
   cats: new Set(qs.get('c') ? qs.get('c')!.split(',') : B.cats.map((c) => c.k)),
   month: '',
   search: qs.get('q') || '',
+  favOnly: qs.get('fav') === '1',
 };
 // 상세페이지에서 "지도에서 보기"로 왔을 때(#p=id) 그 팝업이 보이도록 필터 조정
 const hashP = B.popups.find((p) => p.id === new URLSearchParams(location.hash.slice(1)).get('p'));
@@ -76,7 +78,15 @@ function searchResults() {
     .filter((p) => p.k.includes(q))
     .sort((a, b) => STATUS_RANK[status(a)[0]] - STATUS_RANK[status(b)[0]] || b.s - a.s || a.n.localeCompare(b.n));
 }
-const visible = () => (searching() ? searchResults() : B.popups.filter((p) => inRegion(p) && state.cats.has(p.c) && inRange(p)));
+function favResults() {
+  const f = getFavs();
+  return B.popups.filter((p) => f.includes(p.id))
+    .sort((a, b) => STATUS_RANK[status(a)[0]] - STATUS_RANK[status(b)[0]] || f.indexOf(a.id) - f.indexOf(b.id));
+}
+const visible = () =>
+  searching() ? searchResults()
+  : state.favOnly ? favResults()
+  : B.popups.filter((p) => inRegion(p) && state.cats.has(p.c) && inRange(p));
 
 function syncURL() {
   const u = new URL(location.href);
@@ -85,11 +95,13 @@ function syncURL() {
   state.cats.size === B.cats.length ? u.searchParams.delete('c') : u.searchParams.set('c', [...state.cats].join(','));
   state.region === B.regions[0].k ? u.searchParams.delete('r') : u.searchParams.set('r', state.region);
   searching() ? u.searchParams.set('q', state.search) : u.searchParams.delete('q');
+  state.favOnly ? u.searchParams.set('fav', '1') : u.searchParams.delete('fav');
   history.replaceState(null, '', u);
 }
 
 // 날짜·카테고리를 누르면 검색을 끝내고 그 필터로 돌아감
 function exitSearch() {
+  state.favOnly = false;
   if (!state.search) return;
   state.search = '';
   const i = document.getElementById('q') as HTMLInputElement | null;
@@ -196,11 +208,13 @@ function renderList(vis: P[]) {
     ? vis.map((p) => `<li class="item" data-id="${p.id}">${thumb(p)}<div>
         <div class="item-badges">${badges(p)}</div>
         <div class="item-name">${esc(p.n)}</div>
-        <div class="item-meta">${period(p)} · ${esc(catOf[p.c].n)}</div></div></li>`).join('')
+        <div class="item-meta">${period(p)} · ${esc(catOf[p.c].n)}</div></div>
+        <button class="ifav" data-fav="${p.id}" aria-pressed="false"><span data-fav-ic>♡</span></button></li>`).join('')
     : `<li class="empty">${esc(searching() ? t.searchNone : t.noResults)}</li>`;
   const label = t.results.replace('{n}', String(vis.length));
   $('#count').textContent = label;
   $('#tabCount').textContent = `(${vis.length})`;
+  syncFavs(ul);
 }
 $('#list').addEventListener('click', (e) => {
   const id = (e.target as HTMLElement).closest<HTMLElement>('.item')?.dataset.id;
@@ -217,7 +231,8 @@ function renderChips() {
     const n = B.popups.filter((p) => p.c === k && inRegion(p) && inRange(p, rg)).length;
     c.querySelector('.n')!.textContent = n ? String(n) : '';
   });
-  document.querySelectorAll<HTMLElement>('[data-q]').forEach((b) => b.classList.toggle('on', b.dataset.q === state.q));
+  document.querySelectorAll<HTMLElement>('[data-q]').forEach((b) => b.classList.toggle('on', !state.favOnly && b.dataset.q === state.q));
+  document.querySelector('[data-favfilter]')?.classList.toggle('on', state.favOnly);
   document.querySelectorAll<HTMLElement>('[data-region]').forEach((b) => b.classList.toggle('on', b.dataset.region === state.region));
 }
 
@@ -235,7 +250,7 @@ function cardHTML(p: P) {
     <div class="pcard-body"><div class="row">${badges(p)}</div>
     <h3>${esc(p.n)}</h3>
     <div class="meta">📅 ${period(p)} · ${esc(catOf[p.c].n)}</div>
-    <div class="acts"><a class="btn pri" href="/${lang}/popup/${p.id}/">${esc(t.detail)} →</a>${ig}</div></div></div>`;
+    <div class="acts"><a class="btn pri" href="/${lang}/popup/${p.id}/">${esc(t.detail)} →</a><button class="btn pfav" data-fav="${p.id}" aria-pressed="false"><span data-fav-ic>♡</span></button>${ig}</div></div></div>`;
 }
 
 function focusPopup(id: string, fly = false) {
@@ -246,6 +261,7 @@ function focusPopup(id: string, fly = false) {
   popup?.remove();
   popup = new ml.Popup({ offset: 30, maxWidth: '270px', focusAfterOpen: false })
     .setLngLat([p.x, p.y]).setHTML(cardHTML(p)).addTo(map);
+  syncFavs(popup.getElement());
   popup.on('close', () => markers.get(id)?.el.classList.remove('active'));
   if (isMobile()) setSheet(false);
   if (fly || isMobile()) map.easeTo({ center: [p.x, p.y], zoom: Math.max(map.getZoom(), 15.5), offset: [0, isMobile() ? 110 : 80], duration: 500 });
@@ -376,6 +392,21 @@ document.querySelectorAll<HTMLElement>('[data-tab-btn]').forEach((b) =>
   h.addEventListener('pointerup', end);
   h.addEventListener('pointercancel', end);
 }
+
+// ── ♥ 찜만 보기 ──
+document.querySelector('[data-favfilter]')!.addEventListener('click', () => {
+  const on = !state.favOnly;
+  exitSearch();
+  state.favOnly = on;
+  update();
+  if (on && map) fitToVisible(true);
+  if (on && isMobile()) {
+    panel.dataset.tab = 'list';
+    document.querySelectorAll('[data-tab-btn]').forEach((x) => x.classList.toggle('on', (x as HTMLElement).dataset.tabBtn === 'list'));
+    setSheet(true);
+  }
+});
+addEventListener('kpm:fav', () => { if (state.favOnly) update(); });
 
 // ── 검색창 ──
 const qInput = $<HTMLInputElement>('#q');

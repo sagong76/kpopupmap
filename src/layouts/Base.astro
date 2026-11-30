@@ -74,6 +74,9 @@ const xDefault = alt.en ? `/en${alt.en}` : `/${lang}${path}`;
       <a href={`/${lang}/guide/`} aria-current={path.startsWith('/guide') ? 'page' : undefined}>{t.guide}</a>
       <a href={`/${lang}/feedback/`} class="hide-sm" aria-current={path.startsWith('/feedback') ? 'page' : undefined}>{t.feedback}</a>
     </nav>
+    <a class="favlink" href={`/${lang}/course/`} aria-label={t.myCourse} title={t.myCourse}>
+      <span aria-hidden="true">♥</span><span class="favcount" data-fav-count hidden></span>
+    </a>
     <div class="langs" role="group" aria-label="Language">
       {LANGS.map((l) => (
         <a href={switchHref(l)} hreflang={l} lang={l} class:list={[{ on: l === lang }]} data-lang-link={l}>
@@ -108,6 +111,11 @@ const xDefault = alt.en ? `/en${alt.en}` : `/${lang}${path}`;
     </footer>
   )}
 
+  <script type="application/json" id="kpm-fav-i18n" set:html={JSON.stringify({ fav: t.fav, faved: t.faved, favAdded: t.favAdded, favRemoved: t.favRemoved, viewCourse: t.viewCourse, courseUrl: `/${lang}/course/` })} />
+  <script>
+    import { bindFavs } from '../client/favs';
+    bindFavs();
+  </script>
   <script is:inline>
     // 언어 선택 기억 + 서비스워커(오프라인·앱 설치)
     document.querySelectorAll('[data-lang-link]').forEach((a) =>

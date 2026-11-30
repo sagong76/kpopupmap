@@ -34,6 +34,7 @@ const fx = LANG_PROFILE[lang].foreignBadge;
             <span class="cat">{c[lang]}</span>
           </div>
         </a>
+        <button class="gfav" data-fav={p.id} aria-pressed="false" aria-label={t.fav}><span data-fav-ic>♡</span></button>
       </li>
     );
   })}
