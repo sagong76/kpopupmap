@@ -23,7 +23,7 @@ const boot = {
 <Base lang={lang} title={`${t.courseTitle} | K-Popup Map`} desc={t.courseDesc} path="/course/" noindex>
   <main class="page"><div class="wrap wide">
     <h1 class="title">🧭 {t.courseTitle}</h1>
-    <p class="muted" style="margin-top:0">{t.courseDesc}</p>
+    <p class="muted" style="margin-top:0">{t.courseDesc} <a href={`/${lang}/guide/how-to-save-and-share/`}>❓ {t.howTo}</a></p>
     <div id="sharedBar" class="tip" hidden><span id="sharedTxt"></span> <button class="btn pri" id="addAll" style="margin-left:8px;padding:5px 12px">♥ {t.addAllFav}</button></div>
 
     <div class="course">
@@ -43,7 +43,7 @@ const boot = {
           <ol class="clist closed" id="closed"></ol>
         </div>
         <p class="card muted" id="empty" hidden>{t.courseEmpty} <a href={`/${lang}/`}>🗺️ {t.map} →</a></p>
-        <p class="muted note">💡 {t.deviceNote}</p>
+        <p class="muted note">💡 {t.deviceNote} <a href={`/${lang}/guide/how-to-save-and-share/`}>{t.howTo} →</a></p>
       </div>
       <div class="course-map"><div id="cmap"></div></div>
     </div>
