@@ -1,17 +1,24 @@
 ---
-// 일본어 전용: K-POP 팝업 모음 (허브)
+// 일본어 전용: K-POP 팝업 모음 (허브). 진행/예정이 없으면 최근 종료분(60일)을 보여 주고 색인 유지
 import ListPage from '../../../components/ListPage.astro';
 import { getPopups } from '../../../lib/data';
 import { monthLabel, monthsOf, today } from '../../../lib/listing';
+import { addDays } from '../../../lib/weekend';
 const kpop = getPopups().filter((p) => p.category === 'kpop');
-const live = kpop.filter((p) => p.end >= today());
-const m = monthLabel(today().slice(0, 7), 'ja');
+const d = today();
+const live = kpop.filter((p) => p.end >= d);
+const recent = kpop.filter((p) => p.end < d && p.end >= addDays(d, -60));
+const list = live.length ? live : recent;
+const m = monthLabel(d.slice(0, 7), 'ja');
 const months = monthsOf(kpop);
+const intro = live.length
+  ? `今行ける・これから始まるK-POPポップアップ ${live.length}件。外国人も予約できるかどうかを各ポップアップに表示しています。`
+  : '現在開催中・開催予定のK-POPポップアップはありません。最近終了したポップアップを掲載しています。新しいポップアップはX(@kpopupmapjp)でいち早くお知らせします。';
 ---
 <ListPage lang="ja" path="/kpop/" langPaths={{ ja: '/kpop/' }} fallbackPath="/category/kpop/"
   title={`ソウル・聖水(ソンス) K-POPポップアップまとめ【${m}最新】渡韓オタ活に`}
-  desc={`ソウル・聖水で開催中・開催予定のK-POPアイドル ポップアップストア${live.length}件。期間、予約方法、外国人予約の可否、行き方をまとめてチェック。渡韓前に。`}
+  desc={`ソウル・聖水で開催中・開催予定のK-POPアイドル ポップアップストアまとめ。期間、予約方法、外国人予約の可否、行き方をチェック。渡韓前に。`}
   h1="🎤 ソウル K-POPポップアップまとめ"
-  intro={`今行ける・これから始まるK-POPポップアップ ${live.length}件。外国人も予約できるかどうかを各ポップアップに表示しています。`}
-  list={live} mapQuery="?d=all&c=kpop" hidePills
+  intro={intro}
+  list={list} showEnded={!live.length} mapQuery="?d=all&c=kpop" hidePills
   monthLinks={{ base: '/kpop/', months, title: '月別 K-POPポップアップまとめ' }} />
