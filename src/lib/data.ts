@@ -25,6 +25,7 @@ export interface Popup {
   method: 'naver' | 'catchtable' | 'tabling' | 'instagram' | 'website' | 'onsite' | 'none';
   reservationUrl: string;
   desc: L3;
+  tags: string[]; // 시트 tags 칸 (쉼표 구분, 소문자)
   image: string; // 800px WebP (없으면 '')
   thumb: string; // 400px WebP
   ogImage: string; // 1200x630 JPG (공유 미리보기)
@@ -123,6 +124,7 @@ function normalize(r: Record<string, string>): Popup | null {
     method: pick(r.reservation_method, [[/naver|네이버/, 'naver'], [/catch|캐치/, 'catchtable'], [/tabling|테이블링/, 'tabling'], [/insta|인스타/, 'instagram'], [/web|site|홈페이지|사이트/, 'website'], [/onsite|현장/, 'onsite']], 'none'),
     reservationUrl: url(r.reservation_url),
     desc: l3(r, 'desc'),
+    tags: (r.tags || '').toLowerCase().split(/[\s,、#]+/).filter(Boolean),
     ...imageFor(r.image_url),
   };
 }

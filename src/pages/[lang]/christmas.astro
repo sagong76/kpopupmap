@@ -1,0 +1,83 @@
+---
+// 시즌 기획: 크리스마스·연말 (매년 같은 주소 재사용)
+import ListPage from '../../components/ListPage.astro';
+import { LANGS, type Lang } from '../../config';
+import { getPopups } from '../../lib/data';
+import { today } from '../../lib/listing';
+import { seasonOf, inSeason, seasonYear } from '../../lib/season';
+import { addDays } from '../../lib/weekend';
+
+export function getStaticPaths() { return LANGS.map((lang) => ({ params: { lang } })); }
+const lang = Astro.params.lang as Lang;
+const s = seasonOf('xmas');
+const d = today();
+const y = seasonYear(d);
+// 올해 시즌 팝업: 진행·예정 + 이번 시즌에 끝난 것(11월 이후)
+const all = getPopups().filter((p) => inSeason(p, s));
+const list = all.filter((p) => p.end >= d || p.end >= `${y}-11-01`);
+const live = list.filter((p) => p.end >= d).length;
+
+const C = {
+  ko: {
+    title: `성수 크리스마스·연말 팝업스토어 ${y} | 데이트 코스까지 총정리`,
+    desc: `${y}년 크리스마스·연말 시즌 성수동 팝업스토어 모음. 운영 기간, 예약 방법, 위치와 크리스마스 성수 데이트 팁까지 한 번에.`,
+    h1: `🎄 성수 크리스마스·연말 팝업 ${y}`,
+    intro: `크리스마스와 연말 분위기를 느낄 수 있는 성수 팝업 ${live}곳을 모았어요. 겨울·홀리데이 테마 팝업이 새로 열리면 계속 추가됩니다.`,
+  },
+  ja: {
+    title: `【${y}年末年始】渡韓で行きたい 聖水(ソンス)クリスマス・冬ポップアップまとめ`,
+    desc: `${y}年のクリスマス〜年末年始に聖水で開催されるポップアップストアまとめ。期間、予約方法、外国人予約の可否、冬の渡韓の注意点まで。`,
+    h1: `🎄 年末年始の渡韓に 聖水クリスマスポップアップ ${y}`,
+    intro: `クリスマス・冬がテーマの聖水ポップアップ ${live}件をまとめました。年末年始の渡韓の予定づくりにどうぞ。新しいポップアップは随時追加します。`,
+  },
+  en: {
+    title: `Seongsu Christmas & Holiday Pop-ups ${y} | Seoul Winter Guide`,
+    desc: `Christmas and holiday pop-up stores in Seongsu, Seoul for ${y}: dates, how to book, whether foreigners can reserve, and winter travel tips.`,
+    h1: `🎄 Christmas & Holiday Pop-ups in Seongsu ${y}`,
+    intro: `${live} Christmas, winter and holiday-themed pop-ups in Seongsu. We add new ones as they open.`,
+  },
+}[lang];
+---
+<ListPage lang={lang} path={s.path} title={C.title} desc={C.desc} h1={C.h1} intro={C.intro}
+  list={list} showEnded mapQuery="?d=all" hideBanner hidePills>
+  {lang === 'ko' && (
+    <Fragment>
+      <h2>🎅 크리스마스 성수, 이렇게 가면 덜 기다려요</h2>
+      <ul>
+        <li><b>12월 24~25일, 12월 31일</b>은 1년 중 가장 붐비는 날이에요. 가능하면 <b>평일</b>이나 <b>오픈 시간</b>에 맞춰 가세요.</li>
+        <li><b>12월 25일(성탄절)과 1월 1일(신정)은 공휴일</b>이라 운영 시간이 바뀌거나 쉬는 팝업이 있어요. 출발 전 공식 인스타그램을 확인하세요.</li>
+        <li>인기 팝업은 <b>사전 예약이 빨리 마감</b>돼요. 각 팝업의 「예약 필수」 표시를 확인하세요.</li>
+        <li>겨울엔 해가 일찍 져요. 자연광 사진을 원하면 <b>오후 3시 전</b>에 찍으세요. → <a href="/ko/guide/popup-photo-tips/">팝업 사진 잘 찍는 법</a></li>
+        <li>야외 웨이팅이 많으니 <b>핫팩·장갑</b>을 챙기세요.</li>
+      </ul>
+      <h2>💑 크리스마스 데이트 코스 짜기</h2>
+      <p>가고 싶은 팝업을 ♡로 찜하고 <a href="/ko/course/">나만의 코스</a>에서 최단 동선으로 정렬하면 걷는 시간을 줄일 수 있어요. 카페·서울숲까지 이어지는 동선은 <a href="/ko/guide/seongsu-date-course/">성수 데이트 코스</a>를 참고하세요.</p>
+    </Fragment>
+  )}
+  {lang === 'ja' && (
+    <Fragment>
+      <h2>✈️ 年末年始の渡韓、ここに注意</h2>
+      <ul>
+        <li><b>12月25日(クリスマス)と1月1日(新正月)は韓国の祝日</b>です。ポップアップの営業時間が変わったり休みになることがあるので、公式Instagramを確認しましょう。</li>
+        <li>12月下旬〜年始は日本からの渡韓が増え、<b>週末は特に混雑</b>します。狙い目は<b>平日の午前</b>。</li>
+        <li>予約必須のポップアップは早めに埋まります。各ページの<b>「外国人も予約可能」</b>表示をチェック。→ <a href="/ja/guide/booking-apps-for-foreigners/">予約アプリガイド</a></li>
+        <li>ソウルの12〜1月は<b>氷点下になる日も多い</b>です。屋外で並ぶことが多いので、カイロ・手袋・マフラーを忘れずに。</li>
+      </ul>
+      <h2>🗺️ 回る順番を決めておこう</h2>
+      <p>行きたいポップアップを♡で保存して、<a href="/ja/course/">マイコース</a>で最短ルートに並べ替えれば、寒い中を歩く時間を減らせます。オタ活の1日プランは<a href="/ja/guide/otakatsu-course/">モデルコース</a>も参考に。</p>
+    </Fragment>
+  )}
+  {lang === 'en' && (
+    <Fragment>
+      <h2>❄️ Visiting Seongsu over the holidays</h2>
+      <ul>
+        <li><b>Dec 25 (Christmas) and Jan 1 are public holidays in Korea.</b> Some pop-ups change their hours or close — check their Instagram before you go.</li>
+        <li>Late December to early January is peak season, and weekends are packed. <b>Weekday mornings</b> are your best bet.</li>
+        <li>Booking-required pop-ups fill up fast. Look for the <b>"Foreigners can book"</b> badge. → <a href="/en/guide/reservation-tips/">Booking & queuing guide</a></li>
+        <li>Seoul is often <b>below freezing</b> in December and January, and queues are usually outdoors. Dress warm.</li>
+      </ul>
+      <h2>🗺️ Plan your route</h2>
+      <p>Save the pop-ups you like with ♡ and sort them in <a href="/en/course/">My route</a> to cut down walking time in the cold. New to the area? Start with <a href="/en/guide/first-visit-one-day/">First time in Seongsu</a>.</p>
+    </Fragment>
+  )}
+</ListPage>

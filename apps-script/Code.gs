@@ -9,7 +9,7 @@ var HEADERS = ['id', 'status', 'sponsored', 'region', 'category', 'name_ko', 'na
   'start_date', 'end_date', 'hours', 'address_ko', 'address_en', 'lat', 'lng',
   'station_ko', 'station_ja', 'station_en', 'instagram', 'homepage',
   'reservation', 'foreigner', 'reservation_method', 'reservation_url',
-  'desc_ko', 'desc_ja', 'desc_en', 'image_url', 'hashtags', 'short_ko'];
+  'desc_ko', 'desc_ja', 'desc_en', 'image_url', 'hashtags', 'short_ko', 'tags'];
 
 var LISTS = {
   status: ['show', 'hide'],

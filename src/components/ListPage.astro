@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import AdSlot from './AdSlot.astro';
 import Affiliates from './Affiliates.astro';
 import PopupGrid from './PopupGrid.astro';
+import SeasonBanner from './SeasonBanner.astro';
 import { SITE, catsFor, type Lang } from '../config';
 import { T } from '../i18n';
 import { getPopups, type Popup } from '../lib/data';
@@ -13,8 +14,9 @@ interface Props {
   list: Popup[]; showEnded?: boolean; mapQuery?: string;
   langPaths?: Partial<Record<Lang, string>>; fallbackPath?: string; hidePills?: boolean;
   monthLinks?: { base: string; months: string[]; title?: string };
+  hideBanner?: boolean;
 }
-const { lang, path, title, desc, h1, intro, list, showEnded = false, mapQuery = '', langPaths, fallbackPath, hidePills = false, monthLinks } = Astro.props;
+const { lang, path, title, desc, h1, intro, list, showEnded = false, mapQuery = '', langPaths, fallbackPath, hidePills = false, monthLinks, hideBanner = false } = Astro.props;
 const t = T[lang], l = L[lang];
 const d = today();
 const sorted = sortForList(list, lang, d);
@@ -41,6 +43,7 @@ const jsonLd = {
       <h1 class="title">{h1}</h1>
       {intro && <p class="muted">{intro}</p>}
       <p><a class="btn" href={`/${lang}/${mapQuery}`}>🗺️ {l.viewMap}</a></p>
+      {!hideBanner && <SeasonBanner lang={lang} />}
 
       {!hidePills && <nav class="pills" aria-label={l.byCat}>
         <a href={`/${lang}/popups/`} aria-current={path === '/popups/' ? 'page' : undefined}>{l.allCat}</a>
@@ -58,6 +61,7 @@ const jsonLd = {
         </section>
       ))}
 
+      {Astro.slots.has('default') && <section class="card prose season-tips"><slot /></section>}
       <section class="card">
         <h2 class="h3">📅 {monthLinks?.title ?? l.byMonth}</h2>
         <nav class="pills" style="margin:0">

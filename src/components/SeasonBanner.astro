@@ -1,0 +1,8 @@
+---
+import type { Lang } from '../config';
+import { activeBanners } from '../lib/season';
+interface Props { lang: Lang; class?: string }
+const { lang, class: cls } = Astro.props;
+const items = activeBanners(lang);
+---
+{items.map((b) => <a class:list={['season-banner', cls]} href={b.href}>{b.label} <span aria-hidden="true">→</span></a>)}

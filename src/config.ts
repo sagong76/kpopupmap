@@ -125,3 +125,16 @@ export const catsFor = (lang: Lang) =>
 
 // 한국어 "이번 주말" 모음: 매주 목요일 0시(서울)에 공개. 첫 발행 목요일.
 export const WEEKEND_LAUNCH = '2026-11-26';
+
+// 시즌 기획 (매년 같은 주소를 재사용 → 검색 노출이 쌓임)
+//  - 시트 tags 칸에 key(예: xmas) 를 쓰거나, 이름·소개에 keywords 가 있으면 자동 포함
+//  - banner 기간(MM-DD)에는 지도·목록·주말판에 배너 표시
+export const SEASONS = [
+  {
+    key: 'xmas',
+    path: '/christmas/',
+    banner: { from: '11-20', to: '01-10' },
+    keywords: /크리스마스|홀리데이|연말|윈터|겨울|스노우|산타|christmas|x-?mas|holiday|winter|snow|santa|クリスマス|ホリデー|年末|ウィンター|冬|スノー/i,
+    label: { ko: '🎄 크리스마스·연말 팝업 모음', ja: '🎄 年末年始の渡韓に!クリスマスポップアップ', en: '🎄 Christmas & holiday pop-ups' },
+  },
+];

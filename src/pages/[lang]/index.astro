@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import { LANGS, REGIONS, MAP_STYLE, SITE, SOCIAL, LANG_PROFILE, catsFor, type Lang } from '../../config';
 import { T } from '../../i18n';
 import { clientPopups } from '../../lib/data';
+import SeasonBanner from '../../components/SeasonBanner.astro';
 
 export function getStaticPaths() {
   return LANGS.map((lang) => ({ params: { lang } }));
@@ -98,6 +99,7 @@ const dows = { ko: ['일', '월', '화', '수', '목', '금', '토'], ja: ['日'
         </section>
         <section class="sec" data-sec="list">
           <h2 class="sec-title">{t.list} <span class="count" id="count"></span></h2>
+          <SeasonBanner lang={lang} class="in-panel" />
           <ul class="list" id="list"></ul>
         </section>
       </div>

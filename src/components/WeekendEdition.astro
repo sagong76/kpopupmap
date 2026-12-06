@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import AdSlot from './AdSlot.astro';
 import Affiliates from './Affiliates.astro';
 import PopupGrid from './PopupGrid.astro';
+import SeasonBanner from './SeasonBanner.astro';
 import { SITE } from '../config';
 import { getPopups, isSponsored, type Popup } from '../lib/data';
 import { sortForList } from '../lib/listing';
@@ -41,6 +42,7 @@ const jsonLd = {
       <a class="btn" style="flex:0 1 auto" href="/ko/guide/weekend-waiting-tips/">⏱️ 웨이팅 줄이는 법</a>
     </p>
 
+    <SeasonBanner lang="ko" />
     {sponsored.length > 0 && <section><h2 class="h2">★ 에디터 추천</h2><PopupGrid lang="ko" list={sponsored} /></section>}
     {e.last.length > 0 && (
       <section><h2 class="h2">🔥 이번 주말이 마지막 <span class="count">{e.last.length}곳</span></h2>
