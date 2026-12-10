@@ -17,7 +17,7 @@ export const CATEGORIES = [
   { key: 'kpop', color: '#7c4dff', icon: '🎤', ko: 'K-pop', ja: 'K-POP', en: 'K-pop', alias: ['케이팝', '연예인', '연예인/셀럽', '셀럽', '아이돌', 'idol'] },
   { key: 'food', color: '#f08c00', icon: '🍰', ko: '음식·카페', ja: 'グルメ・カフェ', en: 'Food & Cafe', alias: ['음식', '카페', 'f&b', 'fnb', '디저트', '음식·카페'] },
   { key: 'fashion', color: '#1c7ed6', icon: '👟', ko: '패션', ja: 'ファッション', en: 'Fashion', alias: ['패션', '의류'] },
-  { key: 'character', color: '#2fb344', icon: '🧸', ko: '캐릭터·IP', ja: 'キャラクター', en: 'Character & IP', alias: ['캐릭터', 'ip', '애니', '게임', '캐릭터·ip'] },
+  { key: 'character', color: '#2fb344', icon: '🧸', ko: '캐릭터·IP', ja: 'キャラクター', en: 'Character & IP', alias: ['캐릭터', 'ip', '애니', '애니메이션', '게임', '웹툰', '캐릭터·ip'] },
   { key: 'lifestyle', color: '#0ca678', icon: '🏠', ko: '라이프스타일', ja: 'ライフスタイル', en: 'Lifestyle', alias: ['라이프스타일', '리빙', '전시'] },
   { key: 'etc', color: '#868e96', icon: '✨', ko: '기타', ja: 'その他', en: 'Others', alias: ['기타', 'other', 'others'] },
 ] as const;

@@ -294,9 +294,10 @@ function xCat_(v) {
   var map = {
     beauty: ['beauty', '뷰티', '코스메틱'], kpop: ['kpop', 'k-pop', '케이팝', '연예인', '연예인/셀럽', '셀럽', '아이돌'],
     food: ['food', '음식', '카페', 'f&b', 'fnb', '음식·카페', '디저트'], fashion: ['fashion', '패션', '의류'],
-    character: ['character', '캐릭터', '캐릭터·ip', 'ip', '애니', '게임'], lifestyle: ['lifestyle', '라이프스타일', '리빙', '전시'],
+    character: ['character', '캐릭터', '캐릭터·ip', 'ip', '애니', '애니메이션', '게임', '웹툰'], lifestyle: ['lifestyle', '라이프스타일', '리빙', '전시'],
   };
-  for (var k in map) if (map[k].indexOf(s) >= 0) return k;
+  var parts = [s].concat(s.split(/[\/·,&+|]+/));
+  for (var i = 0; i < parts.length; i++) for (var k in map) if (parts[i] && map[k].indexOf(parts[i]) >= 0) return k;
   return 'etc';
 }
 function xEnum_(v, pairs, dflt) {
@@ -351,7 +352,9 @@ function xBuildPost_(o, today) {
   var station = o.station_ja ? '📍 ' + o.station_ja : '📍 聖水エリア';
   var resv = '🎟 予約：' + X_RESV[xResv_(o.reservation)] + '｜外国人：' + X_FX[xFx_(o.foreigner)];
   var link = '詳細・地図はこちら👇\n' + SITE_URL + '/ja/popup/' + o.id + '/';
-  var build = function (st, tg) { return lines.concat(st ? [st] : [], [resv, '', link, '', tg.join(' ')]).join('\n'); };
+  // 예약·외국인 정보가 둘 다 '확인 중'이면 그 줄은 생략
+  var showResv = !(xResv_(o.reservation) === 'unknown' && xFx_(o.foreigner) === 'unknown');
+  var build = function (st, tg) { return lines.concat(st ? [st] : [], showResv ? [resv] : [], ['', link, '', tg.join(' ')]).join('\n'); };
   // 280 넘으면: 해시태그 줄이기 → 역 줄 빼기 → 이름 자르기
   var text = build(station, tags);
   while (xWeight_(text) > 280 && tags.length > 2) { tags.pop(); text = build(station, tags); }
@@ -381,35 +384,45 @@ function xPostSelected() {
     '복사해서 X에 붙여넣거나, [X에서 열기]를 누르세요. 일본 시간 20~23시 게시를 추천합니다.<br>⚠️ 사이트에 배포된 팝업인지 확인하세요 (링크가 열려야 함).');
 }
 
-function xPostWeekend() {
-  var today = xToday_();
+/** 今週末まとめ 스레드 글 만들기 (시트 행 배열 → 게시글 목록). 메뉴와 테스트가 함께 씀 */
+function xWeekendPosts_(rows, today) {
   var dow = new Date(today + 'T00:00:00Z').getUTCDay();
   var sat = dow === 0 ? xAddDays_(today, -1) : xAddDays_(today, (6 - dow + 7) % 7);
   var sun = xAddDays_(sat, 1), mon = xAddDays_(sat, -5);
-  var on = readRows_().map(function (r) { return r.obj; }).filter(function (o) {
+  var on = rows.filter(function (o) {
     var a = xDate_(o.start_date), b = xDate_(o.end_date) || a;
     return o.status !== 'hide' && a && a <= sun && b >= sat && o.id;
   });
-  if (!on.length) { SpreadsheetApp.getUi().alert('이번 주말(' + sat + '~' + sun + ')에 열리는 팝업이 없습니다.'); return; }
+  if (!on.length) return { sat: sat, sun: sun, posts: [] };
   var last = on.filter(function (o) { return (xDate_(o.end_date) || xDate_(o.start_date)) <= sun; });
   var fresh = on.filter(function (o) { return xDate_(o.start_date) >= mon && last.indexOf(o) < 0; });
+  var kp = on.filter(function (o) { return xCat_(o.category) === 'kpop'; }).length;
   var head = ['【今週末の聖水ポップアップ】' + xMd_(sat) + '・' + xMd_(sun).replace(/^\d+\//, ''),
     '開催中のポップアップは全' + on.length + '件!', ''];
   if (last.length) head.push('🔥 今週末で終了 … ' + last.length + '件');
   if (fresh.length) head.push('✨ 今週オープン … ' + fresh.length + '件');
-  var kp = on.filter(function (o) { return xCat_(o.category) === 'kpop'; }).length;
   if (kp) head.push('🎤 K-POP … ' + kp + '件');
-  head.push('', '外国人の予約可否つき、地図で見る👇', SITE_URL + '/ja/kpop/', '', '#渡韓 #聖水 #ソンス #韓国ポップアップ');
+  head.push('', '今週末のマップ👇', SITE_URL + '/ja/?d=weekend');
+  var md = today.slice(5);
+  if (md >= '11-20' || md <= '01-10') head.push('', '🎄 クリスマス・冬のポップアップまとめ', SITE_URL + '/ja/christmas/');
+  head.push('', '#渡韓 #聖水 #ソンス #韓国ポップアップ');
   var posts = [{ title: '① 첫 게시글 (스레드 시작)', text: head.join('\n') }];
-  // 스레드 답글: K-POP → 이번 주말 종료 → 신규 순, 최대 6개
-  var order = on.slice().sort(function (x, y) {
-    var sc = function (o) { return (xCat_(o.category) === 'kpop' ? 0 : 3) + (last.indexOf(o) >= 0 ? 0 : fresh.indexOf(o) >= 0 ? 1 : 2); };
-    return sc(x) - sc(y);
-  }).slice(0, 6);
-  order.forEach(function (o, i) {
+  // 답글 순서: 이번 주말 종료 → 신규 → 계속 운영, 같은 그룹 안에서는 K-POP → 캐릭터 → 나머지 (최대 6개)
+  var sc = function (o) {
+    var st = last.indexOf(o) >= 0 ? 0 : fresh.indexOf(o) >= 0 ? 1 : 2;
+    var c = xCat_(o.category), cr = c === 'kpop' ? 0 : c === 'character' ? 1 : 2;
+    return st * 10 + cr;
+  };
+  on.slice().sort(function (x, y) { return sc(x) - sc(y); }).slice(0, 6).forEach(function (o, i) {
     posts.push({ title: (i + 2) + ' 답글: ' + o.name_ko, text: xBuildPost_(o, today) });
   });
-  xShowDialog_('X 今週末まとめ 스레드 (' + posts.length + '개)', posts,
+  return { sat: sat, sun: sun, posts: posts };
+}
+
+function xPostWeekend() {
+  var res = xWeekendPosts_(readRows_().map(function (r) { return r.obj; }), xToday_());
+  if (!res.posts.length) { SpreadsheetApp.getUi().alert('이번 주말(' + res.sat + '~' + res.sun + ')에 열리는 팝업이 없습니다.'); return; }
+  xShowDialog_('X 今週末まとめ 스레드 (' + res.posts.length + '개)', res.posts,
     '① 첫 게시글을 올린 뒤, 그 게시글에 ②부터 차례로 <b>답글</b>로 이어 붙이면 스레드가 됩니다.');
 }
 

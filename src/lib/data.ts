@@ -34,9 +34,12 @@ export interface Popup {
 const lc = (s: string) => (s || '').toLowerCase().replace(/\s+/g, '');
 
 function toCategory(v: string): CategoryKey {
-  const s = lc(v);
-  for (const c of CATEGORIES) {
-    if (s === c.key || s === lc(c.ko) || s === lc(c.en) || c.alias.some((a) => lc(a) === s)) return c.key;
+  // "애니/캐릭터", "뷰티·패션" 처럼 합친 값은 전체 → 앞부분부터 차례로 맞춰 봄
+  const parts = [v, ...String(v || '').split(/[\/·,&+|]+/)].map(lc).filter(Boolean);
+  for (const s of parts) {
+    for (const c of CATEGORIES) {
+      if (s === c.key || s === lc(c.ko) || s === lc(c.en) || c.alias.some((a) => lc(a) === s)) return c.key;
+    }
   }
   return 'etc';
 }
