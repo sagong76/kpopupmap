@@ -111,6 +111,8 @@
 - **팝업 1개 캡션**: 시트에서 줄 선택 → **📸 인스타 캡션 만들기** (한국어 + 영어·일본어 한 줄)
 - 카드 글꼴: `assets/fonts` Pretendard (SIL Open Font License)
 
+- **크리스마스 카드뉴스**: `/ko/cards/christmas/` (인스타·Threads), `/ja/cards/christmas/` (X, 4장씩 묶음 + 첫 글) — 최신 시트로 자동 생성. 일본어 글꼴 `assets/fonts/NotoSansJP-Bold.ttf` (OFL)
+
 ## X(트위터) 일본어 게시글 자동 생성
 
 - **🐦 X 게시글 만들기 (선택한 줄)**: `popups` 탭에서 팝업 줄을 선택(여러 줄 가능) → 메뉴 실행 → 게시글 창에서 [📋 복사] 또는 [X에서 열기]

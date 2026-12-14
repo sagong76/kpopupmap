@@ -1,0 +1,4 @@
+Noto Sans JP (Bold) — used for Japanese card news images.
+Licensed under the SIL Open Font License, Version 1.1.
+Source: https://fonts.google.com/noto/specimen/Noto+Sans+JP  (via npm @expo-google-fonts/noto-sans-jp)
+License text: https://openfontlicense.org/open-font-license-official-text/
