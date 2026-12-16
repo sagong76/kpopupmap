@@ -9,6 +9,7 @@ type Boot = {
   regions: { k: string; n: string; c: [number, number]; z: number; on: boolean }[];
   t: Record<string, any>;
   fx: 'hide' | 'full';
+  wcReady: boolean;
 };
 
 const B: Boot = JSON.parse(document.getElementById('boot')!.textContent!);
@@ -46,6 +47,7 @@ const state = {
   month: '',
   search: qs.get('q') || '',
   favOnly: qs.get('fav') === '1',
+  wc: qs.get('wc') === '1',
 };
 // 상세페이지에서 "지도에서 보기"로 왔을 때(#p=id) 그 팝업이 보이도록 필터 조정
 const hashP = B.popups.find((p) => p.id === new URLSearchParams(location.hash.slice(1)).get('p'));
@@ -96,6 +98,7 @@ function syncURL() {
   state.region === B.regions[0].k ? u.searchParams.delete('r') : u.searchParams.set('r', state.region);
   searching() ? u.searchParams.set('q', state.search) : u.searchParams.delete('q');
   state.favOnly ? u.searchParams.set('fav', '1') : u.searchParams.delete('fav');
+  state.wc ? u.searchParams.set('wc', '1') : u.searchParams.delete('wc');
   history.replaceState(null, '', u);
 }
 
@@ -275,6 +278,68 @@ function renderMarkers(vis: P[]) {
   declutter();
 }
 
+// ── 🚻 화장실 표시 (켤 때만 데이터를 불러옴) ──
+type Wc = { n: string; t: 'open' | 'public' | 'other'; y: number; x: number; a: string; h: string; d: number; b: number; e: number };
+let wcData: Wc[] | null = null;
+const wcMarkers: any[] = [];
+let wcBtn: HTMLButtonElement | null = null;
+class WcControl {
+  _c?: HTMLElement;
+  onAdd() {
+    const c = document.createElement('div');
+    c.className = 'maplibregl-ctrl maplibregl-ctrl-group';
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'wc-btn'; b.title = t.wc.btn; b.setAttribute('aria-label', t.wc.btn);
+    b.setAttribute('aria-pressed', 'false'); b.innerHTML = '<span aria-hidden="true">🚻</span>';
+    b.addEventListener('click', () => setWc(!state.wc));
+    c.appendChild(b); wcBtn = b; this._c = c; return c;
+  }
+  onRemove() { this._c?.remove(); }
+}
+function wcCard(w: Wc) {
+  const feats = [w.d && `♿ ${esc(t.wc.dis)}`, w.b && `👶 ${esc(t.wc.baby)}`, w.e && `🔔 ${esc(t.wc.bell)}`].filter(Boolean).join(' · ');
+  const go = `https://www.google.com/maps/dir/?api=1&destination=${w.y},${w.x}&travelmode=walking`;
+  return `<div class="wccard"><div class="wct">🚻 ${esc(t.wc.type[w.t])}</div><b>${esc(w.n)}</b>
+    ${w.h ? `<div class="wcm">⏰ ${esc(t.wc.hours)}: ${esc(w.h)}</div>` : ''}
+    ${feats ? `<div class="wcm">${feats}</div>` : ''}
+    ${w.a ? `<div class="wcm wca">${esc(w.a)}</div>` : ''}
+    <a class="btn" href="${go}" target="_blank" rel="noopener">🧭 ${esc(t.wc.go)}</a>
+    <div class="wcn">${esc(t.wc.note)}</div></div>`;
+}
+async function setWc(on: boolean) {
+  state.wc = on;
+  wcBtn?.classList.toggle('on', on); wcBtn?.setAttribute('aria-pressed', String(on));
+  syncURL();
+  if (!map) return;
+  if (on && !wcData) {
+    try {
+      const r = await fetch('/data/toilets.json');
+      wcData = r.ok ? (await r.json()).toilets : [];
+    } catch { wcData = []; }
+    wcData!.forEach((w) => {
+      const el = document.createElement('button');
+      el.className = 'tmk'; el.setAttribute('aria-label', `${t.wc.type[w.t]} ${w.n}`); el.textContent = '🚻';
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        popup?.remove();
+        popup = new ml.Popup({ offset: 14, maxWidth: '260px', focusAfterOpen: false }).setLngLat([w.x, w.y]).setHTML(wcCard(w)).addTo(map);
+        if (isMobile()) { setSheet(false); map.easeTo({ center: [w.x, w.y], offset: [0, 110], duration: 400 }); }
+      });
+      wcMarkers.push(new ml.Marker({ element: el }).setLngLat([w.x, w.y]));
+    });
+    if (!wcData!.length) { wcToast(t.wc.none); state.wc = false; wcBtn?.classList.remove('on'); syncURL(); return; }
+  }
+  wcMarkers.forEach((m) => (on ? m.addTo(map) : m.remove()));
+  if (on) wcToast(`🚻 ${t.wc.on} (${wcData!.length})`);
+}
+function wcToast(msg: string) {
+  let el = document.getElementById('kpm-toast');
+  if (!el) { el = document.createElement('div'); el.id = 'kpm-toast'; el.className = 'toast'; document.body.appendChild(el); }
+  el.innerHTML = `<span>${esc(msg)}</span>`;
+  el.classList.add('show');
+  setTimeout(() => el!.classList.remove('show'), 2200);
+}
+
 // 보이는 팝업이 화면에 꽉 차게 (가까이 모여 있으면 골목 수준까지 확대)
 function fitToVisible(animate = true) {
   const vis = visible();
@@ -331,6 +396,7 @@ async function initMap() {
   map.touchZoomRotate.disableRotation();
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
   map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, trackUserLocation: false }), 'top-right');
+  if (B.wcReady) { map.addControl(new WcControl(), 'top-right'); if (state.wc) setWc(true); }
   map.on('style.load', () => {
     // 지도 라벨을 현재 언어로
     for (const l of map.getStyle().layers) {

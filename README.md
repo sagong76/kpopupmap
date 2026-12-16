@@ -90,6 +90,14 @@
 - 인스타그램 이미지 주소(cdninstagram/fbcdn)는 며칠 뒤 깨지므로 검사 단계에서 막습니다.
 - **저작권**: 직접 찍은 사진, 또는 브랜드에 사용 허락을 받은 이미지만 사용하세요.
 
+## 🚻 화장실 표시
+
+- 데이터: 공공데이터포털 「전국공중화장실표준데이터」 CSV (https://www.data.go.kr/data/15012892/standard.do)
+- 변환: `node scripts/build-toilets.mjs <CSV 경로>` → `public/data/toilets.json` (성수·홍대·종로 중심 반경 1.5~1.8km만)
+- `public/data/toilets.json` 이 있을 때만 지도 오른쪽 위에 🚻 버튼이 나타남. 누를 때만 데이터를 불러와 첫 화면 속도에 영향 없음
+- `?wc=1` 링크로 화장실 표시를 켠 채 열 수 있음 (예: `/ko/?wc=1`)
+- 갱신: 분기에 한 번 정도 새 CSV로 다시 변환
+
 ## 시즌 기획 (크리스마스·연말 등)
 
 - 주소: `/{lang}/christmas/` — **매년 같은 주소를 재사용**해 검색 노출을 쌓음

@@ -346,3 +346,17 @@ body.is-app .toast { bottom: calc(var(--peek, 182px) + 16px); }
 .season-banner:hover { filter: brightness(1.06); }
 .season-banner.in-panel { margin: 0 0 8px; font-size: .86rem; padding: 10px 12px; }
 .season-tips h2:first-child { margin-top: 0; }
+
+/* 🚻 화장실 */
+.wc-btn { font-size: 16px; }
+.wc-btn.on { background: #e8f1ff !important; box-shadow: inset 0 0 0 2px #2b6fd6; }
+.tmk { width: 26px; height: 26px; border-radius: 8px; border: 2px solid #fff; background: #2b6fd6; color: #fff; font-size: 13px; line-height: 22px; padding: 0; box-shadow: 0 2px 6px rgba(0,0,0,.25); cursor: pointer; z-index: 3; }
+.mkw { z-index: 1; }
+.wccard { padding: 12px 14px; font-size: .86rem; line-height: 1.45; }
+.wccard b { display: block; font-size: .98rem; margin: 2px 0 4px; }
+.wct { font-size: .74rem; font-weight: 800; color: #2b6fd6; }
+.wcm { color: var(--ink2); margin-top: 2px; }
+.wca { font-size: .78rem; }
+.wccard .btn { margin-top: 8px; padding: 6px 10px; font-size: .82rem; }
+.wcn { margin-top: 8px; font-size: .7rem; color: var(--muted); }
+.maplibregl-popup { z-index: 10; }

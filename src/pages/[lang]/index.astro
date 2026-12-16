@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import { LANGS, REGIONS, MAP_STYLE, SITE, SOCIAL, LANG_PROFILE, catsFor, type Lang } from '../../config';
 import { T } from '../../i18n';
 import { clientPopups } from '../../lib/data';
+import { existsSync } from 'node:fs';
 import SeasonBanner from '../../components/SeasonBanner.astro';
 
 export function getStaticPaths() {
@@ -17,11 +18,12 @@ const boot = {
   popups,
   cats: catsFor(lang).map((c) => ({ k: c.key, n: c[lang], col: c.color, ic: c.icon })),
   fx: LANG_PROFILE[lang].foreignBadge,
+  wcReady: existsSync(`${process.cwd()}/public/data/toilets.json`), // 화장실 데이터가 있을 때만 🚻 버튼
   regions: REGIONS.map((r) => ({ k: r.key, n: r[lang], c: r.center, z: r.zoom, on: r.active })),
   t: {
     detail: t.detail, open: t.open, upcoming: t.upcoming, ended: t.ended, endsToday: t.endsToday,
     noResults: t.noResults, results: t.results(0).replace('0', '{n}'),
-    resv: t.resv, foreign: t.foreign, sp: t.sponsored, months: lang, searchNone: t.searchNone,
+    resv: t.resv, foreign: t.foreign, sp: t.sponsored, months: lang, searchNone: t.searchNone, wc: t.wc,
   },
 };
 const jsonLd = {
