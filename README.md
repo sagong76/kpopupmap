@@ -92,11 +92,12 @@
 
 ## 🚻 화장실 표시
 
-- 데이터: 공공데이터포털 「전국공중화장실표준데이터」 CSV (https://www.data.go.kr/data/15012892/standard.do)
-- 변환: `node scripts/build-toilets.mjs <CSV 경로>` → `public/data/toilets.json` (성수·홍대·종로 중심 반경 1.5~1.8km만)
-- `public/data/toilets.json` 이 있을 때만 지도 오른쪽 위에 🚻 버튼이 나타남. 누를 때만 데이터를 불러와 첫 화면 속도에 영향 없음
-- `?wc=1` 링크로 화장실 표시를 켠 채 열 수 있음 (예: `/ko/?wc=1`)
-- 갱신: 분기에 한 번 정도 새 CSV로 다시 변환
+- 원본: 공공데이터포털 「공중화장실정보」 CSV (최신 파일에는 좌표가 없음)
+- 흐름: `node scripts/build-toilets.mjs import <CSV> docs/toilets-seongsu-import.csv seongsu` → 시트 **toilets** 탭에 가져오기 → 🚀 배포 때 구글 지오코더가 lat/lng 채움 → 빌드가 `?sheet=toilets` 로 읽어 `public/data/toilets.json` 생성
+- 도로 중심점처럼 부정확한 좌표는 거부하고 빨간 칸 표시 → 지도에서 위치를 찾아 lat/lng 직접 입력
+- 같은 위치의 화장실(서울숲 등)은 마커 1개로 합쳐 목록 표시
+- 화장실 데이터가 없으면 🚻 버튼이 숨겨짐. `?wc=1` 로 켠 채 열기
+- 갱신: 분기에 한 번 새 CSV로 가져오기 파일을 다시 만들어 toilets 탭 교체
 
 ## 시즌 기획 (크리스마스·연말 등)
 

@@ -279,7 +279,7 @@ function renderMarkers(vis: P[]) {
 }
 
 // ── 🚻 화장실 표시 (켤 때만 데이터를 불러옴) ──
-type Wc = { n: string; t: 'open' | 'public' | 'other'; y: number; x: number; a: string; h: string; d: number; b: number; e: number };
+type Wc = { n: string; t: 'open' | 'public' | 'other'; y: number; x: number; a: string; h: string; d: number; b: number; e: number; m?: string[] };
 let wcData: Wc[] | null = null;
 const wcMarkers: any[] = [];
 let wcBtn: HTMLButtonElement | null = null;
@@ -300,6 +300,7 @@ function wcCard(w: Wc) {
   const feats = [w.d && `♿ ${esc(t.wc.dis)}`, w.b && `👶 ${esc(t.wc.baby)}`, w.e && `🔔 ${esc(t.wc.bell)}`].filter(Boolean).join(' · ');
   const go = `https://www.google.com/maps/dir/?api=1&destination=${w.y},${w.x}&travelmode=walking`;
   return `<div class="wccard"><div class="wct">🚻 ${esc(t.wc.type[w.t])}</div><b>${esc(w.n)}</b>
+    ${w.m ? `<ul class="wcl">${w.m.slice(0, 12).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     ${w.h ? `<div class="wcm">⏰ ${esc(t.wc.hours)}: ${esc(w.h)}</div>` : ''}
     ${feats ? `<div class="wcm">${feats}</div>` : ''}
     ${w.a ? `<div class="wcm wca">${esc(w.a)}</div>` : ''}
@@ -318,7 +319,8 @@ async function setWc(on: boolean) {
     } catch { wcData = []; }
     wcData!.forEach((w) => {
       const el = document.createElement('button');
-      el.className = 'tmk'; el.setAttribute('aria-label', `${t.wc.type[w.t]} ${w.n}`); el.textContent = '🚻';
+      el.className = 'tmk' + (w.m ? ' multi' : ''); el.setAttribute('aria-label', `${t.wc.type[w.t]} ${w.n}`);
+      el.innerHTML = w.m ? `🚻<span>${w.m.length}</span>` : '🚻';
       el.addEventListener('click', (e) => {
         e.stopPropagation();
         popup?.remove();

@@ -360,3 +360,6 @@ body.is-app .toast { bottom: calc(var(--peek, 182px) + 16px); }
 .wccard .btn { margin-top: 8px; padding: 6px 10px; font-size: .82rem; }
 .wcn { margin-top: 8px; font-size: .7rem; color: var(--muted); }
 .maplibregl-popup { z-index: 10; }
+.wcl { margin: 4px 0 2px; padding-left: 1.1em; font-size: .78rem; color: var(--ink2); max-height: 120px; overflow: auto; }
+.tmk.multi { width: auto; padding: 0 5px; display: flex; align-items: center; gap: 2px; }
+.tmk.multi span { font-size: 10px; font-weight: 800; }

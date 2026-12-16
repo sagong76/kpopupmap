@@ -29,6 +29,7 @@ function onOpen() {
     .addItem('🐦 X 今週末まとめ 스레드 만들기', 'xPostWeekend')
     .addItem('📸 인스타 캡션 만들기 (선택한 줄)', 'igCaptionSelected')
     .addItem('📸 이번 주말 인스타 카드뉴스 열기', 'openCardsPage')
+    .addItem('🚻 화장실 좌표 채우기', 'fillToiletCoords')
     .addSeparator()
     .addItem('✅ 데이터 검사만', 'validateOnly')
     .addItem('📍 주소 → 좌표 채우기', 'fillCoordinates')
@@ -44,7 +45,11 @@ function onOpen() {
 }
 
 // ───────── 웹앱: 사이트 빌드가 이 주소에서 데이터를 읽어 갑니다 ─────────
-function doGet() {
+function doGet(e) {
+  if (e && e.parameter && e.parameter.sheet === 'toilets') {
+    return ContentService.createTextOutput(JSON.stringify({ toilets: readTab_(TOILET_SHEET) }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
   var rows = readRows_().map(function (r) { return r.obj; });
   return ContentService.createTextOutput(JSON.stringify({ popups: rows }))
     .setMimeType(ContentService.MimeType.JSON);
@@ -55,6 +60,7 @@ function deploy() {
   var ui = SpreadsheetApp.getUi();
   fillIds_();
   fillShortNames_();
+  try { fillToiletCoords(true); } catch (err) { /* 화장실 탭이 없으면 건너뜀 */ }
   fillCoordinates(true);
   fillTranslations(true);
   var errors = validate_();
@@ -525,4 +531,55 @@ function fillShortNames_() {
   readRows_().forEach(function (r) {
     if (!r.obj.short_ko && r.obj.name_ko) setCell_(sh, r.row, idx, 'short_ko', shortName_(r.obj.name_ko));
   });
+}
+
+// ───────── 🚻 화장실 (toilets 탭) ─────────
+// 열: name, type, road_address, lot_address, hours, accessible, baby, bell, lat, lng, note
+var TOILET_SHEET = 'toilets';
+
+function readTab_(name) {
+  var sh = SpreadsheetApp.getActive().getSheetByName(name);
+  if (!sh || sh.getLastRow() < 2) return [];
+  var vals = sh.getRange(1, 1, sh.getLastRow(), sh.getLastColumn()).getValues();
+  var head = vals.shift().map(function (h) { return String(h).trim(); });
+  return vals.filter(function (r) { return r.join('').trim() !== ''; }).map(function (r) {
+    var o = {}; head.forEach(function (h, i) { if (h) o[h] = fmt_(r[i]); }); return o;
+  });
+}
+
+/** 좌표가 빈 화장실의 주소 → 좌표 (도로명 → 지번 순). 도로 중심 등 부정확한 결과는 빨간 칸으로 표시 */
+function fillToiletCoords(silent) {
+  var sh = SpreadsheetApp.getActive().getSheetByName(TOILET_SHEET);
+  if (!sh) { if (silent !== true) SpreadsheetApp.getUi().alert('"' + TOILET_SHEET + '" 탭이 없습니다.'); return; }
+  var vals = sh.getDataRange().getValues();
+  var head = vals[0].map(function (h) { return String(h).trim(); });
+  var ix = {}; head.forEach(function (h, i) { ix[h] = i; });
+  ['name', 'road_address', 'lot_address', 'lat', 'lng'].forEach(function (k) { if (ix[k] === undefined) throw new Error('toilets 탭에 "' + k + '" 열이 필요합니다'); });
+  var geocoder = Maps.newGeocoder().setLanguage('ko').setRegion('kr');
+  var clean = function (a) { return String(a || '').replace(/\([^)]*\)/g, ' ').split(',')[0].trim(); };
+  var good = function (res) {
+    if (!res || res.status !== 'OK' || !res.results.length) return null;
+    var r0 = res.results[0], t = r0.types || [], loc = r0.geometry.location;
+    var roadOnly = t.indexOf('route') >= 0 && t.indexOf('street_address') < 0 && t.indexOf('premise') < 0 && t.indexOf('establishment') < 0;
+    if (roadOnly || r0.geometry.location_type === 'APPROXIMATE') return null;
+    if (loc.lat < 37.41 || loc.lat > 37.72 || loc.lng < 126.76 || loc.lng > 127.19) return null; // 서울 밖
+    return loc;
+  };
+  var done = 0, fail = [];
+  for (var i = 1; i < vals.length; i++) {
+    var row = vals[i];
+    if (!String(row[ix.name]).trim() || (String(row[ix.lat]).trim() && String(row[ix.lng]).trim())) continue;
+    var loc = null, tries = [clean(row[ix.road_address]), clean(row[ix.lot_address])];
+    for (var k = 0; k < tries.length && !loc; k++) { if (tries[k]) { loc = good(geocoder.geocode(tries[k])); Utilities.sleep(150); } }
+    var r = i + 1;
+    if (loc) {
+      sh.getRange(r, ix.lat + 1).setValue(loc.lat); sh.getRange(r, ix.lng + 1).setValue(loc.lng);
+      sh.getRange(r, 1, 1, head.length).setBackground(null); done++;
+    } else {
+      sh.getRange(r, ix.road_address + 1).setBackground('#ffd6d6');
+      if (ix.note !== undefined) sh.getRange(r, ix.note + 1).setValue('좌표 못 찾음 — lat/lng 직접 입력');
+      fail.push(row[ix.name]);
+    }
+  }
+  if (silent !== true) SpreadsheetApp.getUi().alert('🚻 좌표 ' + done + '곳 채움' + (fail.length ? '\n\n못 찾은 곳 (빨간 칸, 지도에서 위치를 찾아 lat/lng 직접 입력):\n· ' + fail.join('\n· ') : ''));
 }
