@@ -1,6 +1,10 @@
 import type { Lang } from '../config';
+import { existsSync } from 'node:fs';
 
-type Mod = { frontmatter: { title: string; desc: string; icon: string; order: number; faq?: boolean }; Content: any; rawContent: () => string };
+// requires: toilets → 화장실 데이터가 있을 때만 공개 (기능보다 글이 먼저 나가지 않게)
+const ready = (req?: string) => !req || (req === 'toilets' && existsSync(`${process.cwd()}/public/data/toilets.json`));
+
+type Mod = { frontmatter: { title: string; desc: string; icon: string; order: number; faq?: boolean; requires?: string }; Content: any; rawContent: () => string };
 const mods = import.meta.glob<Mod>('../guides/*/*.md', { eager: true });
 
 export function getGuides(lang: Lang) {
@@ -9,7 +13,7 @@ export function getGuides(lang: Lang) {
       const [, l, slug] = path.match(/guides\/(\w+)\/([\w-]+)\.md$/)!;
       return { lang: l, slug, ...m.frontmatter, Content: m.Content, raw: m.rawContent() };
     })
-    .filter((g) => g.lang === lang)
+    .filter((g) => g.lang === lang && ready(g.requires))
     .sort((a, b) => a.order - b.order);
 }
 
