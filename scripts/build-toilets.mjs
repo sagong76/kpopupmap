@@ -4,7 +4,7 @@
 //     → 시트 toilets 탭에 가져오면, 🚀 배포 때 구글 지오코더가 좌표를 채움
 //  2) 좌표가 들어 있는 CSV면 바로 지도용 JSON:
 //       node scripts/build-toilets.mjs json <CSV>   → public/data/toilets.json
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { parseCSV } from './csv.mjs';
 import { fromPublicRow, toToiletJson } from './toilets-lib.mjs';
 
@@ -26,7 +26,13 @@ const updated = rows.map((r) => r['데이터기준일자']).filter(Boolean).sort
 
 if (mode === 'import') {
   const want = (areas.length ? areas : ['seongsu']).map((a) => AREAS[a]).filter(Boolean);
-  const picked = rows.filter((r) => want.some((re) => re.test(r['소재지지번주소'] || '') || re.test(r['소재지도로명주소'] || '')));
+  // 제외 목록 (data/toilets-exclude.txt): 화장실명이 같으면 뺌
+  const exFile = new URL('../data/toilets-exclude.txt', import.meta.url);
+  const exclude = new Set(existsSync(exFile) ? readFileSync(exFile, 'utf8').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')) : []);
+  const inArea = rows.filter((r) => want.some((re) => re.test(r['소재지지번주소'] || '') || re.test(r['소재지도로명주소'] || '')));
+  const picked = inArea.filter((r) => !exclude.has(String(r['화장실명'] || '').trim()));
+  const skipped = inArea.filter((r) => exclude.has(String(r['화장실명'] || '').trim())).map((r) => r['화장실명']);
+  if (skipped.length) console.log(`제외 목록으로 뺀 ${skipped.length}곳: ${skipped.join(', ')}`);
   const H = ['name', 'type', 'road_address', 'lot_address', 'hours', 'accessible', 'baby', 'bell', 'lat', 'lng', 'note'];
   const esc = (v) => (/[",\n]/.test(v ?? '') ? `"${String(v).replace(/"/g, '""')}"` : (v ?? ''));
   const lines = picked.map((r) => { const t = fromPublicRow(r, cols); return H.map((h) => esc(h === 'note' ? '' : t[h])).join(','); });
