@@ -281,6 +281,8 @@ function renderMarkers(vis: P[]) {
 // ── 🚻 화장실 표시 (켤 때만 데이터를 불러옴) ──
 type Wc = { n: string; t: 'open' | 'public' | 'other'; y: number; x: number; a: string; h: string; d: number; b: number; e: number; m?: string[] };
 let wcData: Wc[] | null = null;
+let wcCount = 0;
+const wcName = (w: Wc) => (w.m ? `${w.n.replace(/ 외 \d+곳$/, '')} ${t.wc.more.replace('{n}', String(w.m.length - 1))}` : w.n);
 const wcMarkers: any[] = [];
 let wcBtn: HTMLButtonElement | null = null;
 class WcControl {
@@ -299,7 +301,7 @@ class WcControl {
 function wcCard(w: Wc) {
   const feats = [w.d && `♿ ${esc(t.wc.dis)}`, w.b && `👶 ${esc(t.wc.baby)}`, w.e && `🔔 ${esc(t.wc.bell)}`].filter(Boolean).join(' · ');
   const go = `https://www.google.com/maps/dir/?api=1&destination=${w.y},${w.x}&travelmode=walking`;
-  return `<div class="wccard"><div class="wct">🚻 ${esc(t.wc.type[w.t])}</div><b>${esc(w.n)}</b>
+  return `<div class="wccard"><div class="wct">🚻 ${esc(t.wc.type[w.t])}</div><b>${esc(wcName(w))}</b>
     ${w.m ? `<ul class="wcl">${w.m.slice(0, 12).map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
     ${w.h ? `<div class="wcm">⏰ ${esc(t.wc.hours)}: ${esc(w.h)}</div>` : ''}
     ${feats ? `<div class="wcm">${feats}</div>` : ''}
@@ -315,11 +317,13 @@ async function setWc(on: boolean) {
   if (on && !wcData) {
     try {
       const r = await fetch('/data/toilets.json');
-      wcData = r.ok ? (await r.json()).toilets : [];
+      const j = r.ok ? await r.json() : { toilets: [] };
+      wcData = j.toilets || [];
+      wcCount = j.count || wcData!.length;
     } catch { wcData = []; }
     wcData!.forEach((w) => {
       const el = document.createElement('button');
-      el.className = 'tmk' + (w.m ? ' multi' : ''); el.setAttribute('aria-label', `${t.wc.type[w.t]} ${w.n}`);
+      el.className = 'tmk' + (w.m ? ' multi' : ''); el.setAttribute('aria-label', `${t.wc.type[w.t]} ${wcName(w)}`);
       el.innerHTML = w.m ? `🚻<span>${w.m.length}</span>` : '🚻';
       el.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -332,7 +336,7 @@ async function setWc(on: boolean) {
     if (!wcData!.length) { wcToast(t.wc.none); state.wc = false; wcBtn?.classList.remove('on'); syncURL(); return; }
   }
   wcMarkers.forEach((m) => (on ? m.addTo(map) : m.remove()));
-  if (on) wcToast(`🚻 ${t.wc.on} (${wcData!.length})`);
+  if (on) wcToast(`🚻 ${t.wc.on} (${wcCount || wcData!.length})`);
 }
 function wcToast(msg: string) {
   let el = document.getElementById('kpm-toast');

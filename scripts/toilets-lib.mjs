@@ -39,7 +39,7 @@ export function toToiletJson(rows, meta = {}) {
     const first = g[0];
     return {
       ...first,
-      n: `${first.n} 외 ${g.length - 1}곳`,
+      n: first.n, // 「외 N곳」은 화면에서 언어별로 붙임
       m: g.map((t) => t.n), // 같은 위치의 화장실 이름 목록
       h: [...new Set(g.map((t) => t.h).filter(Boolean))].slice(0, 2).join(' / '),
       d: g.some((t) => t.d) ? 1 : 0, b: g.some((t) => t.b) ? 1 : 0, e: g.some((t) => t.e) ? 1 : 0,
