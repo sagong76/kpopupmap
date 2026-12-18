@@ -1,0 +1,8 @@
+# 시트에서 id가 바뀐 팝업: 예전 주소 → 새 주소 (검색 노출 유지용 301)
+# 앞으로 id를 바꾸면 여기에 한 줄씩 추가하세요.
+/ko/popup/basia/  /ko/popup/basea-seongsu-popup/  301
+/ja/popup/basia/  /ja/popup/basea-seongsu-popup/  301
+/en/popup/basia/  /en/popup/basea-seongsu-popup/  301
+/ko/popup/chinchin-flea/  /ko/popup/chinchin-flea-market-6th/  301
+/ja/popup/chinchin-flea/  /ja/popup/chinchin-flea-market-6th/  301
+/en/popup/chinchin-flea/  /en/popup/chinchin-flea-market-6th/  301
