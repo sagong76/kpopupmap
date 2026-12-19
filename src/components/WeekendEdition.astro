@@ -24,7 +24,14 @@ const jsonLd = {
   '@context': 'https://schema.org', '@type': 'Article', headline: title, description: desc, inLanguage: 'ko',
   datePublished: `${e.thu}T00:00:00+09:00`, url: `${SITE.url}/ko${path}`,
   publisher: { '@type': 'Organization', name: SITE.name, logo: { '@type': 'ImageObject', url: `${SITE.url}/icons/icon-512.png` } },
-  about: e.on.slice(0, 20).map((p) => ({ '@type': 'Event', name: p.name.ko, url: `${SITE.url}/ko/popup/${p.id}/`, startDate: p.start, endDate: p.end })),
+  // 팝업 목록은 Event가 아니라 ItemList로 표시합니다. Event 구조화 데이터는 각 팝업 상세 페이지에만 둡니다
+  // (여기서 장소·주최·이미지 없는 Event를 넣으면 서치콘솔이 'location 누락' 심각 오류로 잡습니다).
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: e.on.slice(0, 20).map((p, i) => ({
+      '@type': 'ListItem', position: i + 1, url: `${SITE.url}/ko/popup/${p.id}/`, name: p.name.ko,
+    })),
+  },
 };
 ---
 <Base lang="ko" title={title} desc={desc} path={path} jsonLd={jsonLd} langPaths={{ ko: path }} fallbackPath="/popups/">
