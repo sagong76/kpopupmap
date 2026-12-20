@@ -1,5 +1,5 @@
 ---
-import { SITE, LANGS, ADSENSE, CF_ANALYTICS_TOKEN, SOCIAL, SEARCH_VERIFY, SOCIAL_LABEL, LANG_PROFILE, catsFor, type Lang } from '../config';
+import { SITE, LANGS, ADSENSE, CF_ANALYTICS_TOKEN, GA4_ID, SOCIAL, SEARCH_VERIFY, SOCIAL_LABEL, LANG_PROFILE, catsFor, type Lang } from '../config';
 import { L } from '../lib/listing';
 import { T } from '../i18n';
 import '../styles/global.css';
@@ -61,6 +61,18 @@ const xDefault = alt.en ? `/en${alt.en}` : `/${lang}${path}`;
   {ADSENSE.client && (
     <script is:inline defer src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE.client}`} crossorigin="anonymous"></script>
   )}
+  {GA4_ID && (
+    <>
+      <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`}></script>
+      <script is:inline define:vars={{ GA4_ID }}>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        window.gtag = gtag;
+        gtag('js', new Date());
+        gtag('config', GA4_ID);
+      </script>
+    </>
+  )}
   <slot name="head" />
 </head>
 <body class={app ? 'is-app' : ''}>
@@ -105,7 +117,8 @@ const xDefault = alt.en ? `/en${alt.en}` : `/${lang}${path}`;
           <a href={`/${lang}/guide/`}>{t.guide}</a> ·
           <a href={`/${lang}/about/`}>{L[lang].about}</a> ·
           <a href={`/${lang}/feedback/`}>{t.feedback}</a> ·
-          <a href={`/${lang}/privacy/`}>{t.privacy}</a>
+          <a href={`/${lang}/privacy/`}>{t.privacy}</a> ·
+          <a href={`/${lang}/privacy/#ads`}>{{ ko: '광고 안내', ja: '広告について', en: 'Ads & affiliates' }[lang]}</a>
         </p>
         <p class="muted">© {new Date().getFullYear()} {SITE.name}</p>
       </div>
@@ -124,6 +137,41 @@ const xDefault = alt.en ? `/en${alt.en}` : `/${lang}${path}`;
     if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
       addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
     }
+  </script>
+  <script is:inline>
+    // 제휴 링크 클릭 → GA4 affiliate_click (Creatrip · KKday · Klook)
+(function () {
+  function send(name, params) {
+    if (typeof window.gtag !== 'function') return;
+    window.gtag('event', name, params);
+  }
+  var HOSTS = { 'creatrip.com': 'creatrip', 'kkday.com': 'kkday', 'klook.com': 'klook' };
+  function partnerOf(hostname) {
+    var h = hostname.toLowerCase();
+    for (var dom in HOSTS) {
+      if (h === dom || h.slice(-(dom.length + 1)) === '.' + dom) return HOSTS[dom];
+    }
+    return null;
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a) return;
+    var url;
+    try { url = new URL(a.getAttribute('href'), location.href); } catch (err) { return; }
+    var partner = partnerOf(url.hostname) || a.dataset.affPartner || null;
+    if (!partner) return;
+    send('affiliate_click', {
+      affiliate: partner,                               // 'creatrip' | 'kkday' | 'klook'
+      aff_placement: a.dataset.affPlacement || 'unknown',
+      aff_page: location.pathname,
+      aff_lang: document.documentElement.lang || '',
+      link_url: url.href,
+      link_text: (a.innerText || '').trim().slice(0, 100),
+      outbound: true,
+      transport_type: 'beacon'
+    });
+  }, true);
+})();
   </script>
   {CF_ANALYTICS_TOKEN && (
     <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: CF_ANALYTICS_TOKEN })}></script>

@@ -21,12 +21,14 @@ order: 5
 
 ## オタ活渡韓の持ち物チェック
 
-- [ ] **韓国でネットが使える手段**(eSIM・Wi-Fi):地図・予約確認・呼び出し通知に必須
-- [ ] **T-money(交通カード)**:地下鉄移動がスムーズ
+- [ ] **韓国でネットが使える手段**(eSIM・Wi-Fi):地図・予約確認・呼び出し通知に必須。PR:<a class="aff-inline" href="https://www.kkday.com/ja/product/132542-korea-4g-high-speed-esim?cid=28893" target="_blank" rel="sponsored nofollow noopener" data-aff-partner="kkday" data-aff-placement="guide-otakatsu-packing">SKテレコム eSIM(010番号付き)</a>/<a class="aff-inline" href="https://creatrip.com/ja/spot/13043?utm_source=AFF-st0tv31&aff_id=AFF-st0tv31" target="_blank" rel="sponsored nofollow noopener" data-aff-partner="creatrip" data-aff-placement="guide-otakatsu-packing">SKT eSIM(通話可)</a>
+- [ ] **T-money(交通カード)**:地下鉄移動がスムーズ。PR:<a class="aff-inline" href="https://www.klook.com/ja/activity/18054-klook-t-money-card-seoul/?aid=147474" target="_blank" rel="sponsored nofollow noopener" data-aff-partner="klook" data-aff-placement="guide-otakatsu-packing">T-moneyカード(空港受取・Klook)</a>
 - [ ] **クレジットカード**:ほとんどのポップアップでカード決済OK
 - [ ] **エコバッグ・ファイル**:グッズやポスターを折らずに持ち帰る
 - [ ] **モバイルバッテリー**:並び時間中の電池切れ対策
 - [ ] 冬は **カイロ**、夏は **日傘・水**(屋外で並ぶことが多い)
+
+PR:このページにはクリエイトリップ・KKday・Klookのアフィリエイト広告が含まれています。
 
 ## 失敗しないための3つのコツ
 

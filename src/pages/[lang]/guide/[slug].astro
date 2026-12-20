@@ -2,6 +2,7 @@
 import Base from '../../../layouts/Base.astro';
 import AdSlot from '../../../components/AdSlot.astro';
 import Affiliates from '../../../components/Affiliates.astro';
+import AffModule from '../../../components/AffModule.astro';
 import { LANGS, SITE, type Lang } from '../../../config';
 import { T } from '../../../i18n';
 import { getGuides, faqItems } from '../../../lib/guides';
@@ -32,6 +33,7 @@ const jsonLd = g.faq
       <h1 class="title">{g.icon} {g.title}</h1>
       <g.Content />
     </article>
+    <AffModule lang={lang} guide={g.slug} />
     <AdSlot slot="guide" label={t.ad} />
     <Affiliates lang={lang} />
     <div class="card">
