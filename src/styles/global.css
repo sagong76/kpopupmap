@@ -363,3 +363,22 @@ body.is-app .toast { bottom: calc(var(--peek, 182px) + 16px); }
 .wcl { margin: 4px 0 2px; padding-left: 1.1em; font-size: .78rem; color: var(--ink2); max-height: 120px; overflow: auto; }
 .tmk.multi { width: auto; padding: 0 5px; display: flex; align-items: center; gap: 2px; }
 .tmk.multi span { font-size: 10px; font-weight: 800; }
+
+/* 3사 제휴 모듈 (Creatrip · KKday · Klook) */
+.aff-card{border:1px solid var(--line)}
+.aff-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.aff-head .h3{margin:0}
+.aff-sub{font-size:.9rem;font-weight:800;margin:14px 0 6px;color:var(--ink)}
+.aff-pr{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.04em;line-height:1;padding:4px 6px;border-radius:6px;background:#eef1f5;color:#4e5560;border:1px solid var(--line)}
+.aff-note{font-size:.82rem;color:var(--muted);margin:0 0 10px;line-height:1.5}
+.aff-list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.aff-link{display:block;padding:10px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;background:#fff}
+.aff-link:hover{border-color:var(--accent)}
+.aff-t{display:block;font-weight:700;font-size:.95rem;color:var(--ink)}
+.aff-d{display:block;font-size:.82rem;color:var(--ink2);margin-top:2px}
+.aff-c{display:inline-block;margin-top:6px;font-size:.8rem;font-weight:700;color:var(--accent-btn)}
+.aff-inline{font-weight:700;color:var(--accent-btn);text-decoration:underline;text-underline-offset:2px}
+.aff-tag{display:inline-block;margin-left:4px;font-size:.68rem;font-weight:800;line-height:1;padding:3px 5px;border-radius:5px;border:1px solid var(--line);vertical-align:1px}
+.aff-tag-creatrip{background:#f3f0ff;color:#4b2ea6}
+.aff-tag-kkday{background:#e9f6f1;color:#0b6b4f}
+.aff-tag-klook{background:#fff1e8;color:#b34a00}

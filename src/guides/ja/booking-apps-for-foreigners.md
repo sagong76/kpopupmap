@@ -24,7 +24,7 @@ order: 4
 1. **「現地待ち可」のポップアップを選ぶ**:予約必須でなければ、オープン前に並べば入場できます。
 2. **平日の午前中を狙う**:週末に比べて待ち時間がぐっと短くなります。
 3. **スタッフに直接声をかける**:順番待ち端末で電話番号を求められても、「外国人です」と伝えると紙の整理券や口頭での呼び出しに対応してくれることがあります。
-4. **韓国の電話番号付きeSIM・SIMを使う**:番号付きのプランならSMS認証を受けられる場合があります。プランごとに条件が違うので購入前に確認を。
+4. **韓国の電話番号付きeSIM・SIMを使う**:番号付きのプランならSMS認証を受けられる場合があります。プランごとに条件が違うので購入前に確認を。PR(アフィリエイト広告):<a class="aff-inline" href="https://creatrip.com/ja/spot/13043?utm_source=AFF-st0tv31&aff_id=AFF-st0tv31" target="_blank" rel="sponsored nofollow noopener" data-aff-partner="creatrip" data-aff-placement="guide-bookingapps-esim">SKT eSIM(通話可)</a>、<a class="aff-inline" href="https://www.kkday.com/ja/product/132542-korea-4g-high-speed-esim?cid=28893" target="_blank" rel="sponsored nofollow noopener" data-aff-partner="kkday" data-aff-placement="guide-bookingapps-esim">SKテレコム eSIM(010番号付き)</a>。010番号付きのプランはオンラインでのパスポート認証が必要です。
 5. **公式Instagramに問い合わせる**:外国人向けの予約枠や方法を案内しているブランドもあります。
 
 ## 予約が開く時間を逃さないコツ

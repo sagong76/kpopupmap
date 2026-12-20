@@ -2,6 +2,7 @@
 import Base from '../../../layouts/Base.astro';
 import AdSlot from '../../../components/AdSlot.astro';
 import Affiliates from '../../../components/Affiliates.astro';
+import AffModule from '../../../components/AffModule.astro';
 import { LANGS, CATEGORIES, REGIONS, FORMS, SITE, type Lang } from '../../../config';
 import { T } from '../../../i18n';
 import { getPopups, isSponsored, type Popup } from '../../../lib/data';
@@ -129,6 +130,8 @@ const jsonLd = {
         {showResvLink && <div class="btnrow"><a class="btn pri" href={p.reservationUrl} target="_blank" rel="noopener">{t.reserveBtn} →</a></div>}
         {foreignTip && <p class="tip">💡 {t.foreignTip} <a href={`/${lang}/guide/reservation-tips/`}>{t.guide} →</a></p>}
       </section>
+
+      <AffModule lang={lang} popup={p.id} />
 
       <AdSlot slot="detail" label={t.ad} />
       <Affiliates lang={lang} />
