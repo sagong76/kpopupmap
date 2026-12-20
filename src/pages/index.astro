@@ -11,6 +11,7 @@ import { SITE, SEARCH_VERIFY } from '../config';
   {SEARCH_VERIFY.google && <meta name="google-site-verification" content={SEARCH_VERIFY.google} />}
   {SEARCH_VERIFY.naver && <meta name="naver-site-verification" content={SEARCH_VERIFY.naver} />}
   {SEARCH_VERIFY.bing && <meta name="msvalidate.01" content={SEARCH_VERIFY.bing} />}
+  {SEARCH_VERIFY.impact && <meta name="impact-site-verification" value={SEARCH_VERIFY.impact} />}
   <link rel="alternate" hreflang="ko" href={`${SITE.url}/ko/`} />
   <link rel="alternate" hreflang="ja" href={`${SITE.url}/ja/`} />
   <link rel="alternate" hreflang="en" href={`${SITE.url}/en/`} />

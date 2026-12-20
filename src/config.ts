@@ -89,6 +89,8 @@ export const SEARCH_VERIFY = {
   google: 'OWH0WFML0KPOFbjbCQZJPC74lY0N3nkXH2u9l_BlXeY',
   naver: '2ea859831a5373232c1469e4255c022914efcac4',
   bing: '',
+  // Impact (Ubigi 파트너스) 사이트 소유권 확인
+  impact: 'a2182c87-8b4b-4ecb-a306-8739b5e8246f',
 };
 
 // ─────────────────────────────────────────────────────────────
