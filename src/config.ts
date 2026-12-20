@@ -83,7 +83,7 @@ export const CF_ANALYTICS_TOKEN = '';
 
 // GA4 측정 ID ('G-XXXXXXXXXX'). 비어 있으면 GA4 태그를 넣지 않습니다.
 // 제휴 링크 클릭(affiliate_click) 리스너는 항상 들어가며, GA4가 없으면 조용히 무시됩니다.
-export const GA4_ID = '';
+export const GA4_ID = 'G-MYY49KERD5';
 
 // 검색엔진 소유 확인 — 각 서비스에서 받은 "content" 값만 넣으세요.
 //  구글 서치콘솔: <meta name="google-site-verification" content="여기">
