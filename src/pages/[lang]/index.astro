@@ -4,6 +4,8 @@ import { LANGS, REGIONS, MAP_STYLE, SITE, SOCIAL, LANG_PROFILE, catsFor, type La
 import { T } from '../../i18n';
 import { clientPopups } from '../../lib/data';
 import { existsSync } from 'node:fs';
+import GuideLinks from '../../components/GuideLinks.astro';
+import { L } from '../../lib/listing';
 import SeasonBanner from '../../components/SeasonBanner.astro';
 
 export function getStaticPaths() {
@@ -103,6 +105,18 @@ const dows = { ko: ['일', '월', '화', '수', '목', '금', '토'], ja: ['日'
           <h2 class="sec-title">{t.list} <span class="count" id="count"></span></h2>
           <SeasonBanner lang={lang} class="in-panel" />
           <ul class="list" id="list"></ul>
+        </section>
+        <section class="sec panel-foot">
+          <h1 class="panel-h1">{t.tagline}</h1>
+          <p>{t.metaDesc}</p>
+          <GuideLinks lang={lang} compact />
+          <p class="panel-links">
+            <a href={`/${lang}/popups/`}>{L[lang].allNav}</a> ·
+            <a href={`/${lang}/guide/`}>{t.guide}</a> ·
+            <a href={`/${lang}/about/`}>{L[lang].about}</a> ·
+            <a href={`/${lang}/feedback/`}>{t.contact}</a> ·
+            <a href={`/${lang}/privacy/`}>{t.privacy}</a>
+          </p>
         </section>
       </div>
     </aside>

@@ -382,3 +382,13 @@ body.is-app .toast { bottom: calc(var(--peek, 182px) + 16px); }
 .aff-tag-creatrip{background:#f3f0ff;color:#4b2ea6}
 .aff-tag-kkday{background:#e9f6f1;color:#0b6b4f}
 .aff-tag-klook{background:#fff1e8;color:#b34a00}
+
+/* 지도 화면 하단 링크 · 이미지 안내 */
+.panel-foot { font-size: .84rem; color: var(--ink2); }
+.panel-foot p { margin: 6px 0; }
+.panel-h1 { font-size: 1rem; margin: 0; color: var(--ink); }
+.guide-mini { list-style: none; padding: 0; margin: 10px 0; }
+.guide-mini a { display: block; padding: 6px 0; }
+.panel-links a { display: inline-block; padding: 6px 2px; }
+.img-note { font-size: .76rem; color: var(--muted); margin: -4px 4px 12px; }
+.cookies th, .cookies td { min-width: 84px; }

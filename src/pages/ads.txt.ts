@@ -1,4 +1,4 @@
-// 애드센스 승인 후 config.ts 의 ADSENSE.client 를 넣으면 자동으로 채워집니다.
+// 애드센스 신청 때 받은 ID를 config.ts 의 ADSENSE.client 에 넣으면 자동으로 채워집니다.
 import { ADSENSE } from '../config';
 export function GET() {
   const pub = ADSENSE.client.replace(/^ca-/, '');
