@@ -139,13 +139,13 @@ const xDefault = alt.en ? `/en${alt.en}` : `/${lang}${path}`;
     }
   </script>
   <script is:inline>
-    // 제휴 링크 클릭 → GA4 affiliate_click (Creatrip · KKday · Klook)
+    // 제휴 링크 클릭 → GA4 affiliate_click (Creatrip · KKday · Klook · Ubigi)
 (function () {
   function send(name, params) {
     if (typeof window.gtag !== 'function') return;
     window.gtag('event', name, params);
   }
-  var HOSTS = { 'creatrip.com': 'creatrip', 'kkday.com': 'kkday', 'klook.com': 'klook' };
+  var HOSTS = { 'creatrip.com': 'creatrip', 'kkday.com': 'kkday', 'klook.com': 'klook', 'ubigi.com': 'ubigi' };
   function partnerOf(hostname) {
     var h = hostname.toLowerCase();
     for (var dom in HOSTS) {
@@ -161,7 +161,7 @@ const xDefault = alt.en ? `/en${alt.en}` : `/${lang}${path}`;
     var partner = partnerOf(url.hostname) || a.dataset.affPartner || null;
     if (!partner) return;
     send('affiliate_click', {
-      affiliate: partner,                               // 'creatrip' | 'kkday' | 'klook'
+      affiliate: partner,                               // 'creatrip' | 'kkday' | 'klook' | 'ubigi'
       aff_placement: a.dataset.affPlacement || 'unknown',
       aff_page: location.pathname,
       aff_lang: document.documentElement.lang || '',
