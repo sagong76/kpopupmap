@@ -1,0 +1,27 @@
+---
+// 자동 생성 페이지(목록·상세·지도)에서 직접 쓴 가이드 글로 연결
+import type { Lang } from '../config';
+import { T } from '../i18n';
+import { getGuides } from '../lib/guides';
+interface Props { lang: Lang; first?: string[]; compact?: boolean }
+const { lang, first = [], compact = false } = Astro.props;
+const MAX = 4;
+const all = getGuides(lang).filter((g) => g.order > 0); // order 0 = 사이트 사용법
+const picks = [
+  ...first.flatMap((s) => all.filter((g) => g.slug === s)),
+  ...all.filter((g) => !first.includes(g.slug)),
+].slice(0, MAX);
+---
+{compact ? (
+  <ul class="guide-mini">
+    {picks.map((g) => <li><a href={`/${lang}/guide/${g.slug}/`}>{g.icon} {g.title}</a></li>)}
+  </ul>
+) : (
+  <section class="card">
+    <h2 class="h3">📖 {T[lang].guideTitle}</h2>
+    <ul class="glist">
+      {picks.map((g) => <li><a href={`/${lang}/guide/${g.slug}/`}><span class="gi">{g.icon}</span><span><b>{g.title}</b><p>{g.desc}</p></span></a></li>)}
+    </ul>
+    <p style="margin-bottom:0"><a href={`/${lang}/guide/`}>{T[lang].guide} →</a></p>
+  </section>
+)}

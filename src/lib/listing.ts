@@ -47,6 +47,20 @@ export function monthLabel(ym: string, lang: Lang) {
   return lang === 'ja' ? `${y}年${m}月` : `${y}년 ${m}월`;
 }
 
+/** 목록 요약 문장: 상태별 개수 + 이번에 곧 끝나는 팝업 (페이지마다 내용이 달라짐) */
+export function summaryOf(list: Popup[], lang: Lang, d = today()) {
+  const open = list.filter((p) => statusOf(p, d) === 'open');
+  const soon = list.filter((p) => statusOf(p, d) === 'upcoming').length;
+  if (!open.length && !soon) return '';
+  const booking = open.filter((p) => p.reservation === 'required').length;
+  const limit = new Date(Date.parse(d + 'T00:00:00Z') + 7 * 864e5).toISOString().slice(0, 10);
+  const names = open.filter((p) => p.end <= limit).sort((a, b) => a.end.localeCompare(b.end)).slice(0, 3)
+    .map((p) => `${p.name[lang]} (~${Number(p.end.slice(5, 7))}/${Number(p.end.slice(8, 10))})`);
+  if (lang === 'ko') return `현재 운영 중 ${open.length}곳, 오픈 예정 ${soon}곳입니다.${booking ? ` 운영 중인 곳 가운데 ${booking}곳은 예약이 필수입니다.` : ''}${names.length ? ` 곧 끝나는 팝업: ${names.join(', ')}.` : ''}`;
+  if (lang === 'ja') return `現在開催中は${open.length}件、開催予定は${soon}件です。${booking ? `開催中のうち${booking}件は事前予約が必須です。` : ''}${names.length ? `まもなく終了: ${names.join('、')}。` : ''}`;
+  return `Open now: ${open.length}. Coming soon: ${soon}.${booking ? ` Reservation required at ${booking} of the open pop-ups.` : ''}${names.length ? ` Ending soon: ${names.join(', ')}.` : ''}`;
+}
+
 export const shortDate = (s: string) => `${s.slice(2, 4)}. ${s.slice(5, 7)}. ${s.slice(8, 10)}`;
 
 export const L = {

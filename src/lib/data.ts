@@ -28,6 +28,7 @@ export interface Popup {
   tags: string[]; // 시트 tags 칸 (쉼표 구분, 소문자)
   image: string; // 800px WebP (없으면 '')
   thumb: string; // 400px WebP
+  imageCredit: string; // 이미지 출처 (시트 image_credit, 선택)
   ogImage: string; // 1200x630 JPG (공유 미리보기)
 }
 
@@ -128,6 +129,7 @@ function normalize(r: Record<string, string>): Popup | null {
     reservationUrl: url(r.reservation_url),
     desc: l3(r, 'desc'),
     tags: (r.tags || '').toLowerCase().split(/[\s,、#]+/).filter(Boolean),
+    imageCredit: r.image_credit || '',
     ...imageFor(r.image_url),
   };
 }

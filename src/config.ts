@@ -33,7 +33,10 @@ export const REGIONS = [
 // 지도 타일 (무료). 트래픽이 커지면 자체 호스팅 스타일 URL로 바꾸면 됩니다.
 export const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 
-// 구글 애드센스 — 승인 후 'ca-pub-XXXXXXXX' 와 슬롯 ID를 넣으면 광고가 켜집니다. 비어 있으면 광고 없음.
+// 구글 애드센스
+//  1) 신청할 때: 애드센스 화면에 나오는 'ca-pub-XXXXXXXX' 를 client 에 넣으면
+//     모든 페이지에 확인 코드·메타 태그가 들어가고 /ads.txt 가 자동으로 채워집니다.
+//  2) 승인 후: slots 에 광고 단위 ID를 넣으면 광고가 표시됩니다.
 export const ADSENSE = {
   client: 'ca-pub-5047192613529132',
   slots: { list: '', detail: '', guide: '' },
@@ -45,7 +48,10 @@ export const FORMS = {
   report: 'https://forms.gle/DP1NWmHYjGy2Hr4z6', // 팝업 제보 / 정보 오류 신고
   business: 'https://forms.gle/KaFznmtQYHEsjBX17', // 브랜드 입점·광고 문의
 };
-export const CONTACT_EMAIL = 'thekspoon@gmail.com';
+export const CONTACT_EMAIL = 'kpopupmap@gmail.com';
+
+// 개인정보처리방침 최종 수정일 — 방침 내용을 바꿀 때만 함께 고치세요.
+export const PRIVACY_UPDATED = '2026-12-22';
 
 // SNS 채널 — 계정을 만들면 URL을 넣으세요. 비어 있으면 숨김.
 export const SOCIAL = {

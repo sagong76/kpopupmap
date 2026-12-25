@@ -33,7 +33,6 @@ const xDefault = alt.en ? `/en${alt.en}` : `/${lang}${path}`;
 <!doctype html>
 <html lang={t.htmlLang}>
 <head>
-<meta name="google-adsense-account" content="ca-pub-5047192613529132">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>{title}</title>
@@ -59,6 +58,7 @@ const xDefault = alt.en ? `/en${alt.en}` : `/${lang}${path}`;
   <link rel="apple-touch-icon" href="/icons/icon-192.png" />
   <link rel="manifest" href={`/manifest-${lang}.webmanifest`} />
   {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+  {ADSENSE.client && <meta name="google-adsense-account" content={ADSENSE.client} />}
   {ADSENSE.client && (
     <script is:inline defer src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE.client}`} crossorigin="anonymous"></script>
   )}
@@ -117,7 +117,7 @@ const xDefault = alt.en ? `/en${alt.en}` : `/${lang}${path}`;
           <a href={`/${lang}${prof.feature.path}`}>{prof.feature.label}</a> ·
           <a href={`/${lang}/guide/`}>{t.guide}</a> ·
           <a href={`/${lang}/about/`}>{L[lang].about}</a> ·
-          <a href={`/${lang}/feedback/`}>{t.feedback}</a> ·
+          <a href={`/${lang}/feedback/`}>{t.contact}</a> ·
           <a href={`/${lang}/privacy/`}>{t.privacy}</a> ·
           <a href={`/${lang}/privacy/#ads`}>{{ ko: '광고 안내', ja: '広告について', en: 'Ads & affiliates' }[lang]}</a>
         </p>
