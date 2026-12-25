@@ -38,7 +38,7 @@ export const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 //     모든 페이지에 확인 코드·메타 태그가 들어가고 /ads.txt 가 자동으로 채워집니다.
 //  2) 승인 후: slots 에 광고 단위 ID를 넣으면 광고가 표시됩니다.
 export const ADSENSE = {
-  client: '',
+  client: 'ca-pub-5047192613529132',
   slots: { list: '', detail: '', guide: '' },
 };
 
