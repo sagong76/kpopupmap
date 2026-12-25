@@ -35,7 +35,7 @@ export const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
 
 // 구글 애드센스 — 승인 후 'ca-pub-XXXXXXXX' 와 슬롯 ID를 넣으면 광고가 켜집니다. 비어 있으면 광고 없음.
 export const ADSENSE = {
-  client: '',
+  client: 'ca-pub-5047192613529132',
   slots: { list: '', detail: '', guide: '' },
 };
 
