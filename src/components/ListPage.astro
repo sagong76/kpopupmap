@@ -4,10 +4,11 @@ import AdSlot from './AdSlot.astro';
 import Affiliates from './Affiliates.astro';
 import PopupGrid from './PopupGrid.astro';
 import SeasonBanner from './SeasonBanner.astro';
+import GuideLinks from './GuideLinks.astro';
 import { SITE, catsFor, type Lang } from '../config';
 import { T } from '../i18n';
 import { getPopups, type Popup } from '../lib/data';
-import { L, statusOf, sortForList, monthsOf, monthLabel, today } from '../lib/listing';
+import { L, statusOf, sortForList, summaryOf, monthsOf, monthLabel, today } from '../lib/listing';
 
 interface Props {
   lang: Lang; path: string; title: string; desc: string; h1: string; intro?: string;
@@ -23,6 +24,7 @@ const sorted = sortForList(list, lang, d);
 const groups = (['open', 'upcoming', 'ended'] as const)
   .map((s) => ({ s, items: sorted.filter((p) => statusOf(p, d) === s) }))
   .filter((g) => g.items.length && (g.s !== 'ended' || showEnded));
+const summary = summaryOf(list, lang, d);
 const all = getPopups();
 const live = all.filter((p) => p.end >= d);
 const cats = catsFor(lang).filter((c) => live.some((p) => p.category === c.key));
@@ -42,6 +44,7 @@ const jsonLd = {
     <div class="wrap wide">
       <h1 class="title">{h1}</h1>
       {intro && <p class="muted">{intro}</p>}
+      {summary && <p>{summary}</p>}
       <p><a class="btn" href={`/${lang}/${mapQuery}`}>🗺️ {l.viewMap}</a></p>
       {!hideBanner && <SeasonBanner lang={lang} />}
 
@@ -70,6 +73,7 @@ const jsonLd = {
           ))}
         </nav>
       </section>
+      <GuideLinks lang={lang} />
       <Affiliates lang={lang} />
     </div>
   </main>

@@ -1,50 +1,135 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { LANGS, SITE, CONTACT_EMAIL, GA4_ID, type Lang } from '../../config';
+import { LANGS, SITE, CONTACT_EMAIL, GA4_ID, CF_ANALYTICS_TOKEN, PRIVACY_UPDATED, type Lang } from '../../config';
 import { T } from '../../i18n';
 export function getStaticPaths() { return LANGS.map((lang) => ({ params: { lang } })); }
 const lang = Astro.params.lang as Lang;
 const t = T[lang];
-const body = {
+const ext = (href: string, label: string) => `<a href="${href}" target="_blank" rel="noopener">${label}</a>`;
+const U = {
+  adSettings: 'https://www.google.com/settings/ads',
+  aboutAds: 'https://www.aboutads.info/choices/',
+  adsPolicy: 'https://policies.google.com/technologies/ads',
+  cookies: 'https://policies.google.com/technologies/cookies',
+  partner: 'https://policies.google.com/technologies/partner-sites',
+  gaOut: 'https://tools.google.com/dlpage/gaoptout',
+  privacy: 'https://policies.google.com/privacy',
+};
+const mail = `<a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>`;
+type Sec = { id?: string; h: string; p?: string[]; ul?: string[]; table?: string[][]; on?: boolean };
+const updated = { ko: '최종 수정일', ja: '最終更新日', en: 'Last updated' }[lang];
+const C: Record<Lang, Sec[]> = {
   ko: [
-    `${SITE.name}(이하 "사이트")는 회원가입 없이 이용할 수 있으며, 이름·연락처 등 개인정보를 직접 수집하지 않습니다.`,
-    '사이트는 Google AdSense 광고를 게재할 수 있습니다. Google 등 제3자 공급업체는 쿠키를 사용해 이용자의 이전 방문 기록을 바탕으로 광고를 제공합니다. 이용자는 Google 광고 설정(adssettings.google.com)에서 맞춤 광고를 해제할 수 있습니다.',
-    '사이트에는 제휴(어필리에이트) 링크가 포함되어 있으며, 이를 통해 구매·예약이 이루어지면 사이트가 수수료를 받습니다. 이용자에게 추가 비용은 없습니다.',
-    '방문 통계를 위해 쿠키를 사용하지 않는 분석 도구(Cloudflare Web Analytics)를 사용할 수 있습니다.',
-    '찜하기·언어 설정은 이용자의 브라우저(localStorage)에만 저장되며 서버로 전송되지 않습니다.',
-    '팝업 정보는 공개된 자료를 바탕으로 정리한 것으로 실제와 다를 수 있습니다. 방문 전 공식 채널을 확인하세요.',
+    { h: '1. 수집하는 정보', p: [
+      `${SITE.name}(이하 "사이트")는 회원가입 없이 이용할 수 있으며, 사이트 안에서 이름·연락처를 입력받지 않습니다.`,
+      '의견·제보·광고 문의는 Google 설문지나 이메일로 받습니다. 이때 직접 적어 주신 내용과 연락처는 답변과 정보 수정에만 사용합니다.',
+      '페이지와 지도를 불러올 때 접속 IP 주소, 브라우저 정보 같은 기술 정보가 호스팅 업체(Cloudflare)와 지도 제공 업체(OpenFreeMap)에 전달됩니다.',
+    ] },
+    { h: '2. 쿠키와 브라우저 저장소', p: ['사이트에서 사용하거나 사용할 예정인 항목은 다음과 같습니다.'], table: [
+      ['구분', '이름', '용도', '상태'],
+      ['기능 (브라우저 저장소)', '찜 목록, 언어 설정', '찜한 팝업과 선택한 언어를 기억. 서버로 전송하지 않음', '사용 중'],
+      ...(GA4_ID ? [['분석 쿠키 (Google Analytics)', '_ga, _ga_*', '방문 통계와 제휴 링크 클릭 집계', '사용 중']] : []),
+      ['광고 쿠키 (Google AdSense 및 광고 파트너)', '__gads, __gpi, IDE 등', '광고 제공, 노출 횟수 제한, 광고 성과 측정', '광고 게재 시 사용'],
+    ] },
+    { h: '3. 광고', p: [
+      '사이트는 Google AdSense 광고를 게재할 수 있습니다. Google을 포함한 제3자 공급업체는 쿠키를 사용해 이용자가 이 사이트나 다른 사이트를 방문한 기록을 바탕으로 광고를 제공합니다.',
+      'Google은 광고 쿠키를 사용해 Google과 파트너가 이용자의 방문 기록에 맞는 광고를 제공할 수 있게 합니다.',
+    ], ul: [
+      `맞춤 광고 끄기: ${ext(U.adSettings, 'Google 광고 설정')}`,
+      `다른 광고 업체의 맞춤 광고 쿠키 끄기: ${ext(U.aboutAds, 'aboutads.info')}`,
+      `Google이 광고에 쿠키를 쓰는 방법: ${ext(U.adsPolicy, 'Google 광고 정책')} · ${ext(U.partner, '파트너 사이트의 정보를 사용하는 방법')}`,
+    ] },
+    { id: 'eea', h: '4. 유럽경제지역(EEA)·영국·스위스 이용자', p: ['광고를 게재할 때 이 지역 이용자에게는 Google 인증 동의 관리 도구(CMP)로 광고 쿠키 사용 동의를 요청합니다. 동의하지 않아도 사이트를 이용할 수 있습니다.'] },
+    { id: 'ads', h: '5. 제휴 링크', p: ['사이트에는 제휴(어필리에이트) 링크가 포함되어 있으며, 이를 통해 구매·예약이 이루어지면 사이트가 수수료를 받습니다. 이용자에게 추가 비용은 없습니다. 링크를 누르면 제휴사가 자체 쿠키를 사용할 수 있으며, 제휴사의 방침이 적용됩니다.'] },
+    { h: '6. 방문 통계', on: !!GA4_ID, p: [`방문 통계를 위해 Google Analytics를 사용합니다. 수집을 원하지 않으면 ${ext(U.gaOut, 'Google Analytics 차단 부가기능')}을 설치하세요. 자세한 내용은 ${ext(U.privacy, 'Google 개인정보처리방침')}에서 볼 수 있습니다.`] },
+    { h: '7. 쿠키를 거부하거나 삭제하는 방법', p: [`브라우저 설정에서 쿠키와 사이트 데이터를 차단하거나 삭제할 수 있습니다. 사이트 데이터를 삭제하면 찜 목록도 함께 지워집니다. ${ext(U.cookies, 'Google이 사용하는 쿠키 종류 보기')}`] },
+    { h: '8. 팝업 정보 안내', p: ['팝업 정보는 공개된 자료를 바탕으로 정리한 것으로 실제와 다를 수 있습니다. 방문 전 공식 채널을 확인하세요.'] },
+    { h: '9. 문의와 변경', p: [`개인정보 관련 문의나 보내 주신 정보의 삭제 요청은 ${mail}로 보내 주세요. 방침이 바뀌면 이 페이지와 최종 수정일을 고칩니다.`] },
   ],
   ja: [
-    `${SITE.name}(以下「本サイト」)は会員登録なしで利用でき、氏名・連絡先などの個人情報を直接収集しません。`,
-    '本サイトはGoogle AdSense広告を掲載する場合があります。Googleなどの第三者配信事業者はCookieを使用して、ユーザーの過去のアクセス情報に基づいて広告を配信します。パーソナライズ広告は Google 広告設定(adssettings.google.com)で無効にできます。',
-    '本サイトにはアフィリエイトリンクが含まれており、リンク経由で購入・予約された場合、本サイトは紹介報酬を受け取ります。ユーザーに追加費用は発生しません。',
-    'アクセス解析にはCookieを使用しない解析ツール(Cloudflare Web Analytics)を使用する場合があります。',
-    '言語設定などはお使いのブラウザ(localStorage)にのみ保存され、サーバーには送信されません。',
-    'ポップアップ情報は公開情報をもとに整理したもので、実際と異なる場合があります。訪問前に公式チャンネルをご確認ください。',
+    { h: '1. 取得する情報', p: [
+      `${SITE.name}(以下「本サイト」)は会員登録なしで利用でき、サイト内で氏名・連絡先の入力を求めることはありません。`,
+      'ご意見・情報提供・広告のお問い合わせはGoogleフォームまたはメールで受け付けています。ご記入いただいた内容と連絡先は、返信と情報の修正のみに使用します。',
+      'ページや地図の読み込み時に、IPアドレスやブラウザ情報などの技術情報がホスティング事業者(Cloudflare)と地図提供元(OpenFreeMap)に送信されます。',
+    ] },
+    { h: '2. Cookieとブラウザの保存領域', p: ['本サイトで使用している、または使用予定の項目は以下のとおりです。'], table: [
+      ['種類', '名前', '目的', '状況'],
+      ['機能(ブラウザの保存領域)', 'お気に入り、言語設定', 'お気に入りのポップアップと選択した言語を記憶。サーバーには送信しません', '使用中'],
+      ...(GA4_ID ? [['分析Cookie(Google アナリティクス)', '_ga, _ga_*', 'アクセス解析とアフィリエイトリンクのクリック計測', '使用中']] : []),
+      ['広告Cookie(Google AdSenseおよび広告パートナー)', '__gads, __gpi, IDE など', '広告の配信、表示回数の制限、広告効果の測定', '広告掲載時に使用'],
+    ] },
+    { h: '3. 広告', p: [
+      '本サイトはGoogle AdSense広告を掲載する場合があります。Googleを含む第三者配信事業者はCookieを使用し、ユーザーの本サイトや他のサイトへの過去のアクセス情報に基づいて広告を配信します。',
+      'Googleは広告Cookieを使用することで、Googleとそのパートナーがユーザーのアクセス情報に基づく広告を表示できるようにしています。',
+    ], ul: [
+      `パーソナライズ広告を無効にする: ${ext(U.adSettings, 'Google 広告設定')}`,
+      `他の配信事業者のパーソナライズ広告Cookieを無効にする: ${ext(U.aboutAds, 'aboutads.info')}`,
+      `Googleの広告でのCookieの利用について: ${ext(U.adsPolicy, 'Google 広告に関するポリシー')} · ${ext(U.partner, 'パートナーサイトの情報の利用')}`,
+    ] },
+    { id: 'eea', h: '4. 欧州経済領域(EEA)・英国・スイスのユーザー', p: ['広告を掲載する際、これらの地域のユーザーには、Google認定の同意管理ツール(CMP)で広告Cookieの使用について同意を求めます。同意しない場合も本サイトを利用できます。'] },
+    { id: 'ads', h: '5. アフィリエイトリンク', p: ['本サイトにはアフィリエイトリンクが含まれており、リンク経由で購入・予約された場合、本サイトは紹介報酬を受け取ります。ユーザーに追加費用は発生しません。リンク先では提携先が独自のCookieを使用する場合があり、提携先のポリシーが適用されます。'] },
+    { h: '6. アクセス解析', on: !!GA4_ID, p: [`アクセス解析のためGoogle アナリティクスを使用しています。計測を望まない場合は${ext(U.gaOut, 'Google アナリティクス オプトアウト アドオン')}をご利用ください。詳細は${ext(U.privacy, 'Google プライバシーポリシー')}をご覧ください。`] },
+    { h: '7. Cookieの拒否・削除方法', p: [`ブラウザの設定でCookieとサイトデータをブロックまたは削除できます。サイトデータを削除するとお気に入りも消えます。${ext(U.cookies, 'Googleが使用するCookieの種類')}`] },
+    { h: '8. ポップアップ情報について', p: ['ポップアップ情報は公開情報をもとに整理したもので、実際と異なる場合があります。訪問前に公式チャンネルをご確認ください。'] },
+    { h: '9. お問い合わせと変更', p: [`個人情報に関するお問い合わせや、お送りいただいた情報の削除依頼は${mail}までご連絡ください。内容を変更した場合は、このページと最終更新日を更新します。`] },
   ],
   en: [
-    `${SITE.name} ("the Site") can be used without an account and does not directly collect personal information such as names or contact details.`,
-    'The Site may display Google AdSense ads. Third-party vendors, including Google, use cookies to serve ads based on prior visits. You can opt out of personalized advertising at Google Ads Settings (adssettings.google.com).',
-    'This site includes affiliate links. If you buy or book through them, K-Popup Map earns a commission at no extra cost to you.',
-    'The Site may use a cookie-free analytics tool (Cloudflare Web Analytics) for visit statistics.',
-    'Preferences such as language are stored only in your browser (localStorage) and are never sent to a server.',
-    'Pop-up information is compiled from public sources and may differ from reality. Please check official channels before visiting.',
+    { h: '1. Information we collect', p: [
+      `${SITE.name} ("the Site") can be used without an account, and the Site itself never asks you to enter your name or contact details.`,
+      'Feedback, corrections and advertising inquiries come in through Google Forms or email. We use what you write, including any contact details, only to reply and to correct our information.',
+      'When a page or the map loads, technical data such as your IP address and browser type is sent to our hosting provider (Cloudflare) and map provider (OpenFreeMap).',
+    ] },
+    { h: '2. Cookies and browser storage', p: ['The Site uses, or plans to use, the following.'], table: [
+      ['Type', 'Name', 'Purpose', 'Status'],
+      ['Functional (browser storage)', 'Saved pop-ups, language', 'Remembers your saved pop-ups and chosen language. Not sent to a server', 'In use'],
+      ...(GA4_ID ? [['Analytics cookies (Google Analytics)', '_ga, _ga_*', 'Measures visits and affiliate link clicks', 'In use']] : []),
+      ['Advertising cookies (Google AdSense and ad partners)', '__gads, __gpi, IDE and others', 'Serves ads, limits how often they repeat, measures ad performance', 'Used when ads are shown'],
+    ] },
+    { h: '3. Advertising', p: [
+      'The Site may display Google AdSense ads. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites.',
+      "Google's use of advertising cookies enables it and its partners to serve ads to you based on your visit to this Site and/or other sites on the Internet.",
+    ], ul: [
+      `Opt out of personalized advertising: ${ext(U.adSettings, 'Google Ads Settings')}`,
+      `Opt out of other vendors' cookies for personalized advertising: ${ext(U.aboutAds, 'aboutads.info')}`,
+      `How Google uses cookies in advertising: ${ext(U.adsPolicy, 'Google advertising policy')} · ${ext(U.partner, 'How Google uses information from partner sites')}`,
+    ] },
+    { id: 'eea', h: '4. Visitors in the EEA, the UK and Switzerland', p: ['When ads are shown, visitors in these regions are asked for consent to advertising cookies through a Google-certified consent management platform (CMP). You can use the Site without giving consent.'] },
+    { id: 'ads', h: '5. Affiliate links', p: ['This site includes affiliate links. If you buy or book through them, K-Popup Map earns a commission at no extra cost to you. Partner sites may set their own cookies after you click, and their policies apply there.'] },
+    { h: '6. Analytics', on: !!GA4_ID, p: [`The Site uses Google Analytics to measure visits. To opt out, install the ${ext(U.gaOut, 'Google Analytics opt-out browser add-on')}. See the ${ext(U.privacy, 'Google Privacy Policy')} for details.`] },
+    { h: '7. Refusing or deleting cookies', p: [`You can block or delete cookies and site data in your browser settings. Deleting site data also clears your saved pop-ups. ${ext(U.cookies, 'See the types of cookies Google uses')}`] },
+    { h: '8. About pop-up information', p: ['Pop-up information is compiled from public sources and may differ from reality. Please check official channels before visiting.'] },
+    { h: '9. Contact and changes', p: [`For privacy questions, or to have information you sent us deleted, email ${mail}. When this policy changes, we update this page and the date above.`] },
   ],
+};
+const secs = C[lang].filter((s) => s.on !== false);
+const cfLine = {
+  ko: '방문 통계를 위해 쿠키를 사용하지 않는 Cloudflare Web Analytics도 사용합니다.',
+  ja: 'アクセス解析のため、Cookieを使用しないCloudflare Web Analyticsも使用しています。',
+  en: 'The Site also uses Cloudflare Web Analytics, which does not use cookies.',
 }[lang];
-// GA4를 켠 경우에만 표시 (GA4는 Cookie를 사용)
-const ga4Line = {
-  ko: '방문 통계와 제휴 링크 클릭 집계를 위해 Google Analytics(쿠키 사용)를 이용합니다.',
-  ja: 'アクセス解析とアフィリエイトリンクのクリック計測のため、Google アナリティクス（Cookieを使用）を利用しています。',
-  en: 'The Site uses Google Analytics (which uses cookies) to measure visits and affiliate link clicks.',
+const desc = {
+  ko: 'K-Popup Map의 개인정보처리방침. 사용하는 쿠키, Google 광고와 맞춤 광고 해제 방법, 제휴 링크, 문의처를 안내합니다.',
+  ja: 'K-Popup Mapのプライバシーポリシー。使用するCookie、Google広告とパーソナライズ広告の無効化、アフィリエイトリンク、お問い合わせ先をご案内します。',
+  en: 'K-Popup Map privacy policy: cookies we use, Google advertising and how to opt out, affiliate links, and how to contact us.',
 }[lang];
-const ADS_IDX = 2; // 제휴 문장 위치 — 푸터 '광고 안내' 링크(#ads)가 가리킴
 ---
-<Base lang={lang} title={`${t.privacy} | ${SITE.name}`} desc={t.privacy} path="/privacy/">
+<Base lang={lang} title={`${t.privacy} | ${SITE.name}`} desc={desc} path="/privacy/">
   <main class="page"><div class="wrap">
     <article class="card prose">
       <h1 class="title">{t.privacy}</h1>
-      <ol>{body.map((b, i) => <li id={i === ADS_IDX ? 'ads' : undefined}>{b}</li>)}{GA4_ID && <li>{ga4Line}</li>}</ol>
-      {CONTACT_EMAIL && <p>✉️ {CONTACT_EMAIL}</p>}
+      <p class="muted">{updated}: <time datetime={PRIVACY_UPDATED}>{PRIVACY_UPDATED}</time></p>
+      {secs.map((s) => (
+        <section id={s.id}>
+          <h2>{s.h}</h2>
+          {s.p?.map((x) => <p set:html={x} />)}
+          {s.ul && <ul>{s.ul.map((x) => <li set:html={x} />)}</ul>}
+          {s.table && <table class="cookies">
+            <thead><tr>{s.table[0].map((x) => <th>{x}</th>)}</tr></thead>
+            <tbody>{s.table.slice(1).map((r) => <tr>{r.map((x) => <td>{x}</td>)}</tr>)}</tbody>
+          </table>}
+        </section>
+      ))}
+      {CF_ANALYTICS_TOKEN && <p>{cfLine}</p>}
     </article>
   </div></main>
 </Base>

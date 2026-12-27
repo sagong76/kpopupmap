@@ -72,6 +72,7 @@
 | reservation_url | 예약 링크 | |
 | desc_ko/ja/en | 소개 문구 | |
 | image_url | 대표 이미지 URL (**사용 허락을 받은 이미지만**) | |
+| image_credit | (선택, 직접 추가하는 칸) 이미지 출처. 상세페이지 사진 아래에 표시 | `@brand 공식 인스타그램` |
 | hashtags | (선택) X 게시글에 붙일 해시태그. 그룹명 등 | `#SEVENTEEN #セブチ` |
 | tags | (선택) 시즌 기획 태그. `xmas` = 크리스마스 페이지에 포함, `no-xmas` = 제외 | `xmas` |
 | short_ko | (선택) 지도 이름표. 비우면 배포 때 자동으로 채움 ("가치서울 팝업"→`가치서울`). 고치면 그 값 사용. `short_ja`·`short_en` 칸을 만들면 일본어·영어도 직접 지정 가능 | `신라면` |
@@ -148,7 +149,9 @@
 
 | 항목 | 할 일 |
 |---|---|
-| `ADSENSE` | 애드센스 승인 후 `client`(ca-pub-…)와 슬롯 ID 입력 → 광고 자동 표시 |
+| `ADSENSE` | 신청할 때 `client`(ca-pub-…) 입력 → 확인 코드·`/ads.txt` 자동 반영. 승인 후 슬롯 ID 입력 → 광고 표시 |
+| `CONTACT_EMAIL` | 공식 이메일 (소개·방침·문의 페이지에 표시) |
+| `PRIVACY_UPDATED` | 개인정보처리방침을 고친 날짜 |
 | `FORMS` | 구글 폼 3종(의견·제보·비즈니스) 링크 입력 |
 | `AFFILIATES` | 언어별 제휴 링크 입력 (비어 있으면 숨김) |
 | `SOCIAL` | SNS 계정 URL |

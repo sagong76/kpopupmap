@@ -2,10 +2,12 @@
 import Base from '../../../layouts/Base.astro';
 import AdSlot from '../../../components/AdSlot.astro';
 import Affiliates from '../../../components/Affiliates.astro';
+import GuideLinks from '../../../components/GuideLinks.astro';
 import AffModule from '../../../components/AffModule.astro';
 import { LANGS, CATEGORIES, REGIONS, FORMS, SITE, type Lang } from '../../../config';
 import { T } from '../../../i18n';
 import { getPopups, isSponsored, type Popup } from '../../../lib/data';
+import { L } from '../../../lib/listing';
 
 export function getStaticPaths() {
   const all = getPopups();
@@ -45,6 +47,19 @@ const nearby = getPopups()
 
 const showResvLink = p.reservationUrl && p.reservation !== 'none';
 const foreignTip = lang !== 'ko' && ['naver', 'catchtable', 'tabling'].includes(p.method) && p.foreigner !== 'yes';
+const ended = p.end < buildDay;
+// 상황에 맞는 가이드를 먼저: 예약제 → 예약 가이드, 그 외 → 웨이팅
+const guideFirst = p.reservation === 'required' || p.reservation === 'optional' ? ['reservation-tips', 'booking-apps-for-foreigners'] : ['weekend-waiting-tips', 'reservation-tips'];
+const imgNote = {
+  ko: { src: '이미지 출처', own: '이미지의 저작권은 각 권리자에게 있습니다.', ask: '이미지 수정·삭제 요청' },
+  ja: { src: '画像出典', own: '画像の著作権は各権利者に帰属します。', ask: '画像の修正・削除依頼' },
+  en: { src: 'Image source', own: 'Images belong to their respective rights holders.', ask: 'Request a correction or removal' },
+}[lang];
+const endedNote = {
+  ko: ['이 팝업은 종료되었습니다. 지금 갈 수 있는 팝업을 확인해 보세요.', '운영 중인 팝업 보기'],
+  ja: ['このポップアップは終了しました。いま行けるポップアップをチェックしてください。', '開催中のポップアップを見る'],
+  en: ['This pop-up has ended. See what you can visit now.', 'See current pop-ups'],
+}[lang];
 const reportUrl = FORMS.report || `/${lang}/feedback/`;
 
 const jsonLd = {
@@ -82,6 +97,15 @@ const jsonLd = {
       <div class="hero" style={`background:${cat.color}1f`}>
         {p.image ? <img src={p.image} alt={name} width="800" height="1000" fetchpriority="high" /> : <span>{cat.icon}</span>}
       </div>
+      {p.image && <p class="img-note">{p.imageCredit && <>{imgNote.src}: {p.imageCredit} · </>}{imgNote.own} <a href={`/${lang}/about/#images`}>{imgNote.ask}</a></p>}
+
+      {ended && <section class="card">
+        <p style="margin:0">{endedNote[0]}</p>
+        <div class="btnrow">
+          <a class="btn pri" href={`/${lang}/popups/`}>{endedNote[1]}</a>
+          <a class="btn" href={`/${lang}/category/${p.category}/`}>{cat.icon} {L[lang].catH1(cat[lang])}</a>
+        </div>
+      </section>}
 
       <section class="card">
         <div class="badges">
@@ -152,6 +176,8 @@ const jsonLd = {
           </ul>
         </section>
       )}
+
+      <GuideLinks lang={lang} first={guideFirst} />
 
       <p class="muted" style="font-size:.85rem;text-align:center">
         <a href={reportUrl} target={FORMS.report ? '_blank' : undefined} rel="noopener">⚠️ {t.report}</a>
