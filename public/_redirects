@@ -6,3 +6,25 @@
 /ko/popup/chinchin-flea/  /ko/popup/chinchin-flea-market-6th/  301
 /ja/popup/chinchin-flea/  /ja/popup/chinchin-flea-market-6th/  301
 /en/popup/chinchin-flea/  /en/popup/chinchin-flea-market-6th/  301
+
+# 검색엔진·봇이 먼저 찾는 /sitemap.xml → Astro가 만드는 사이트맵 목록
+/sitemap.xml  /sitemap-index.xml  301
+
+# 없는 목록 주소 → 실제 전체 목록 (/popups/)
+/ko/popup/  /ko/popups/  301
+/ja/popup/  /ja/popups/  301
+/en/popup/  /en/popups/  301
+/ko/popup  /ko/popups/  301
+/ja/popup  /ja/popups/  301
+/en/popup  /en/popups/  301
+
+# 지역 페이지는 아직 없음: 지금은 지도 첫 화면이 성수 지도라 그리로 보냄
+# (나중에 지역 페이지를 만들면 이 줄을 지우세요)
+/ko/seongsu/  /ko/  301
+/ja/seongsu/  /ja/  301
+/en/seongsu/  /en/  301
+
+# 요일별 페이지는 없음: 지금 열려 있는 팝업 전체 목록으로 보냄
+/ko/weekday/  /ko/popups/  301
+/ja/weekday/  /ja/popups/  301
+/en/weekday/  /en/popups/  301
