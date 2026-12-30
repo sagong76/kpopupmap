@@ -399,7 +399,7 @@
     {
      "title": "📶 ネットと交通カードは出発前に用意しておくと安心",
      "notes": [
-      "このページにはクリエイトリップ・KKday・Klookのアフィリエイト広告が含まれています。リンクから予約・購入すると、当サイト（K-Popup Map）に紹介料が入ります。利用者様の追加負担はありません。"
+      "このページにはクリエイトリップ・KKday・Klook・Ubigiのアフィリエイト広告が含まれています。リンクから予約・購入すると、当サイト（K-Popup Map）に紹介料が入ります。利用者様の追加負担はありません。"
      ],
      "groups": [
       {
@@ -425,6 +425,13 @@
          "title": "50%割引 韓国 eSIM（1〜30日・SKT/LG U+回線）",
          "desc": "4.3（14,497件）・300K+ 利用。1日500MB〜3GB／総量3〜50GB／無制限。77円〜。データ専用。",
          "cta": "KKdayで見る →"
+        },
+        {
+         "partner": "ubigi",
+         "url": "https://go.ubigi.com/c/8489074/2167445/27303?prodsku=WW_901O_STACK_ONEOFF_KOREA_UNLIMITED_15D_FUP30&u=https%3A%2F%2Fcellulardata.ubigi.com%2Fja%2Frates-and-coverage%2Fsouth-korea-data-plan%2F%25E9%259F%2593%25E5%259B%25BD-%25E7%2584%25A1%25E5%2588%25B6%25E9%2599%2590-15%25E6%2597%25A5%2F%3Fwmc-currency%3DJPY&intsrc=PUI2_19557",
+         "title": "Ubigi 韓国 eSIM 無制限（15日間）",
+         "desc": "5,500円。高速データ30GBまで、以降は最大2Mbpsで使い放題。SK Telecom／LG U+回線・データ専用（電話番号なし）。購入後6か月以内に有効化。",
+         "cta": "Ubigiで見る →"
         }
        ]
       },
@@ -469,7 +476,7 @@
     {
      "title": "📶 Sort your data plan and transit card before you fly",
      "notes": [
-      "This page includes affiliate links from Creatrip, KKday and Klook. If you book through them, K-Popup Map earns a commission at no extra cost to you."
+      "This page includes affiliate links from Creatrip, KKday, Klook and Ubigi. If you book through them, K-Popup Map earns a commission at no extra cost to you."
      ],
      "groups": [
       {
@@ -495,6 +502,13 @@
          "title": "Korea eSIM | SKT & LG U+ Daily or Unlimited Data",
          "desc": "4.3 (14,497) · 300K+ sold. 1–30 days, 500MB–3GB/day or 3–50GB total or unlimited, from ¥77. Data only.",
          "cta": "View on KKday →"
+        },
+        {
+         "partner": "ubigi",
+         "url": "https://go.ubigi.com/c/8489074/2167448/27303?prodsku=WW_901O_STACK_ONEOFF_KOREA_UNLIMITED_30D_FUP60&u=https%3A%2F%2Fcellulardata.ubigi.com%2Frates-and-coverage%2Fsouth-korea-data-plans%2Fsouth-korea-unlimited-30-days&intsrc=PUI2_19558",
+         "title": "Ubigi South Korea Unlimited eSIM (30 days)",
+         "desc": "US$49. 60GB at full speed, then unlimited at up to 2 Mbps. Runs on SK Telecom / LG U+. Data only, no phone number. Activate within 6 months of purchase.",
+         "cta": "View on Ubigi →"
         }
        ]
       },
