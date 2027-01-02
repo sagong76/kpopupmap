@@ -60,7 +60,10 @@ const xDefault = alt.en ? `/en${alt.en}` : `/${lang}${path}`;
   <link rel="manifest" href={`/manifest-${lang}.webmanifest`} />
   {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   {ADSENSE.client && <meta name="google-adsense-account" content={ADSENSE.client} />}
-  {ADSENSE.client && (
+  {/* 지도 전체화면(app)에는 애드센스 스크립트를 넣지 않습니다.
+      자동 광고가 하단 시트 안에 광고를 끼우면서 시트의 높이 지정을 풀어 버려(height:auto !important)
+      시트가 화면 전체로 늘어나 지도를 가렸습니다. 소유권 확인은 위 meta 태그와 /ads.txt, 루트(/) 페이지의 스크립트로 유지됩니다. */}
+  {ADSENSE.client && !app && (
     <script is:inline defer src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE.client}`} crossorigin="anonymous"></script>
   )}
   {GA4_ID && (
